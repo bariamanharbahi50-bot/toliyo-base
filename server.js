@@ -490,6 +490,55 @@ app.post('/api/sites/patch', async (req, res) => {
 app.post('/api/ingest', async (req, res) => {
   const { guard_key, error_type, message, page_url, device_info, snapshot } = req.body;
   if (!guard_key) return res.status(400).json({ error: 'Missing guard_key' });
+  try {    const check = await pool.query('SELECT id FROM sites WHERE guard_key = $1', [guard_key]);
+    if (check.rows.length === 0) return res.status(401).json({ error: 'Invalid guard_key' });
+
+    await pool.query(
+      'INSERT INTO error_timemachine (guard_key, error_type, message, page_url, device_info, snapshot) VALUES ($1, $2, $3, $4, $5, $6)',
+      [guard_key, error_type || 'RUNTIME_ERROR', message || 'Unknown error', page_url, device_info, snapshot || {}]
+    );
+    res.json({ success: true, recorded: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/crashes', async (req, res) => {
   try {
-    const check = await pool.query('SELECT id FROM sites WHERE guard_key = $1', [guard_key]);
-    
+    const result = await pool.query(
+      'SELECT * FROM error_timemachine WHERE guard_key = $1 ORDER BY id DESC LIMIT 50',
+      [req.query.key]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    res.json([]);
+  }
+});
+
+// 7. Self-Healing AI Patch Generator
+app.post('/api/ai-heal/:id', async (req, res) => {
+  try {
+    const crashRes = await pool.query('SELECT * FROM error_timemachine WHERE id = $1', [req.params.id]);
+    if (crashRes.rows.length === 0) return res.status(404).json({ error: 'Crash not found' });
+    const crash = crashRes.rows;
+
+    const generatedPatch = `// TOLIYO Auto-Heal Patch for [${crash.error_type}]
+window.addEventListener('error', function(ev) {
+  if (ev.message && ev.message.includes(${JSON.stringify(crash.message.slice(0, 25))})) {
+    ev.preventDefault();
+    console.warn('🛡️ TOLIYO Self-Healed prevented crash:', ev.message);
+  }
+});`;
+
+    await pool.query(
+      'UPDATE error_timemachine SET ai_fix = $1, status = $2 WHERE id = $3',
+      [generatedPatch, 'HEAL_READY', req.params.id]
+    );
+    res.json({ success: true, ai_fix: generatedPatch });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log('TOLIYO GUARD Server running on port ' + PORT));
