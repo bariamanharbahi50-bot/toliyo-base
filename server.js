@@ -1,18 +1,50 @@
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
+const { Pool } = require('pg');
 require('dotenv').config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// अस्थायी डेटाबेस (अगले कदम में हम इसे PostgreSQL से जोड़ेंगे)
-const users = [];
-const projects = [];
-const appData = {}; // { apiKey: [ { id, ...data } ] }
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL && process.env.DATABASE_URL.includes('render.com') 
+       ? { rejectUnauthorized: false } 
+       : false
+});
 
-// 1. होमपेज (TOLIYO लैंडिंग पेज + डैशबोर्ड लिंक)
+async function initDB() {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE IF NOT EXISTS projects (
+        id SERIAL PRIMARY KEY,
+        user_email TEXT NOT NULL,
+        name TEXT NOT NULL,
+        api_key TEXT UNIQUE NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE IF NOT EXISTS app_data (
+        id SERIAL PRIMARY KEY,
+        api_key TEXT NOT NULL,
+        payload JSONB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log('TOLIYO PostgreSQL Tables Ready!');
+  } catch (err) {
+    console.error('DB Init Error:', err);
+  }
+}
+initDB();
+
 app.get('/', (req, res) => {
   res.send(`
   <!DOCTYPE html>
@@ -36,18 +68,27 @@ app.get('/', (req, res) => {
     <div class="tag">Apna Base, Apna Host • Made in Gujarat, For All India</div>
     <a href="/dashboard" class="btn btn-gold">Developer Console / Login →</a>
     <a href="/status" class="btn btn-outline">Check Live Status</a>
-    <div class="footer">Serverless Database & API Platform for Indian Developers</div>
+    <div class="footer">Serverless PostgreSQL BaaS Platform for Indian Developers</div>
   </body>
   </html>
   `);
 });
 
-// सर्वर स्टेटस चेक
-app.get('/status', (req, res) => {
-  res.json({ status: 'LIVE', platform: 'TOLIYO BaaS', users: users.length, projects: projects.length });
+app.get('/status', async (req, res) => {
+  try {
+    const u = await pool.query('SELECT COUNT(*) FROM users');
+    const p = await pool.query('SELECT COUNT(*) FROM projects');
+    res.json({ 
+      status: 'LIVE & CONNECTED TO POSTGRESQL', 
+      platform: 'TOLIYO BaaS', 
+      total_users: parseInt(u.rows[0].count), 
+      total_projects: parseInt(p.rows[0].count) 
+    });
+  } catch (e) {
+    res.status(500).json({ status: 'DB_ERROR', error: e.message });
+  }
 });
 
-// 2. डेवलपर डैशबोर्ड (Login + Signup + API Key Generator UI)
 app.get('/dashboard', (req, res) => {
   res.send(`
   <!DOCTYPE html>
@@ -75,7 +116,6 @@ app.get('/dashboard', (req, res) => {
       <button id="logoutBtn" class="hidden" style="width:auto; padding:8px 14px; font-size:13px;" onclick="logout()">Logout</button>
     </div>
 
-    <!-- Login / Signup Box -->
     <div id="authSection" class="card">
       <h3 style="margin-top:0; color:#f5b041;">Developer Login / Signup</h3>
       <input type="email" id="email" placeholder="Enter your email" />
@@ -85,7 +125,6 @@ app.get('/dashboard', (req, res) => {
       <p id="authMsg" style="color:#f87171; font-size:14px;"></p>
     </div>
 
-    <!-- Main Dashboard -->
     <div id="dashSection" class="hidden">
       <div class="card">
         <h3 style="margin-top:0; color:#f5b041;">+ Create New Project</h3>
@@ -101,7 +140,7 @@ app.get('/dashboard', (req, res) => {
       <div class="card">
         <h4 style="margin-top:0; color:#f5b041;">How to Connect Your App:</h4>
         <div class="key-box" style="color:#e5e7eb;">
-          POST /api/v1/data<br>
+          POST https://onrender.com<br>
           Header: x-api-key: YOUR_API_KEY<br>
           Body: {"title": "Hello Toliyo"}
         </div>
@@ -165,8 +204,8 @@ app.get('/dashboard', (req, res) => {
         container.innerHTML = list.map(p => \`
           <div class="proj-item">
             <strong>\${p.name}</strong>
-            <div class="key-box">\${p.apiKey}</div>
-            <button style="padding:6px 12px; font-size:13px; width:auto;" onclick="navigator.clipboard.writeText('\${p.apiKey}'); alert('API Key Copied!')">Copy Key</button>
+            <div class="key-box">\${p.api_key}</div>
+            <button style="padding:6px 12px; font-size:13px; width:auto;" onclick="navigator.clipboard.writeText('\${p.api_key}'); alert('API Key Copied!')">Copy Key</button>
           </div>
         \`).join('');
       }
@@ -176,51 +215,42 @@ app.get('/dashboard', (req, res) => {
   `);
 });
 
-// 3. Backend Auth & Project APIs
-app.post('/api/signup', (req, res) => {
+app.post('/api/signup', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.json({ success: false, message: 'Email aur Password dono zaroori hain' });
-  if (users.find(u => u.email === email)) return res.json({ success: false, message: 'Ye email pehle se registered hai' });
-  users.push({ email, password });
-  res.json({ success: true });
+  try {
+    await pool.query('INSERT INTO users (email, password) VALUES ($1, $2)', [email, password]);
+    res.json({ success: true });
+  } catch (err) {
+    res.json({ success: false, message: 'Ye email pehle se registered hai' });
+  }
 });
 
-app.post('/api/login', (req, res) => {
+app.post('/api/login', async (req, res) => {
   const { email, password } = req.body;
-  const user = users.find(u => u.email === email && u.password === password);
-  if (!user) return res.json({ success: false, message: 'Galat email ya password' });
-  res.json({ success: true });
+  try {
+    const result = await pool.query('SELECT * FROM users WHERE email = $1 AND password = $2', [email, password]);
+    if (result.rows.length === 0) return res.json({ success: false, message: 'Galat email ya password' });
+    res.json({ success: true });
+  } catch (err) {
+    res.json({ success: false, message: 'Database error' });
+  }
 });
 
-app.post('/api/projects', (req, res) => {
+app.post('/api/projects', async (req, res) => {
   const { email, name } = req.body;
   const apiKey = 'tly_live_' + crypto.randomBytes(16).toString('hex');
-  const project = { id: Date.now(), email, name, apiKey };
-  projects.push(project);
-  appData[apiKey] = [];
-  res.json({ success: true, project });
+  try {
+    const result = await pool.query(
+      'INSERT INTO projects (user_email, name, api_key) VALUES ($1, $2, $3) RETURNING *',
+      [email, name, apiKey]
+    );
+    res.json({ success: true, project: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
-app.get('/api/projects', (req, res) => {
-  const userProjects = projects.filter(p => p.email === req.query.email);
-  res.json(userProjects);
-});
-
-// 4. असली BaaS Data API (जिससे दूसरे डेवलपर्स की ऐप्स जुड़ेंगी)
-app.post('/api/v1/data', (req, res) => {
-  const apiKey = req.headers['x-api-key'];
-  if (!apiKey || !appData[apiKey]) return res.status(401).json({ error: 'Invalid API Key' });
-  const record = { id: Date.now(), ...req.body };
-  appData[apiKey].push(record);
-  res.json({ success: true, data: record });
-});
-
-app.get('/api/v1/data', (req, res) => {
-  const apiKey = req.headers['x-api-key'];
-  if (!apiKey || !appData[apiKey]) return res.status(401).json({ error: 'Invalid API Key' });
-  res.json({ success: true, count: appData[apiKey].length, records: appData[apiKey] });
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('TOLIYO Server running on port ' + PORT));
-         
+app.get('/api/projects', async (req, res) => {
+  try {
+    
