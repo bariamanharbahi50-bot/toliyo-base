@@ -253,4 +253,38 @@ app.post('/api/projects', async (req, res) => {
 
 app.get('/api/projects', async (req, res) => {
   try {
-    
+        const result = await pool.query('SELECT * FROM projects WHERE user_email = $1 ORDER BY id DESC', [req.query.email]);
+    res.json(result.rows);
+  } catch (err) {
+    res.json([]);
+  }
+});
+
+app.post('/api/v1/data', async (req, res) => {
+  const apiKey = req.headers['x-api-key'];
+  if (!apiKey) return res.status(401).json({ error: 'API Key missing' });
+  
+  const check = await pool.query('SELECT id FROM projects WHERE api_key = $1', [apiKey]);
+  if (check.rows.length === 0) return res.status(401).json({ error: 'Invalid API Key' });
+
+  const result = await pool.query(
+    'INSERT INTO app_data (api_key, payload) VALUES ($1, $2) RETURNING id, payload, created_at',
+    [apiKey, req.body]
+  );
+  res.json({ success: true, data: result.rows[0] });
+});
+
+app.get('/api/v1/data', async (req, res) => {
+  const apiKey = req.headers['x-api-key'];
+  if (!apiKey) return res.status(401).json({ error: 'API Key missing' });
+
+  const check = await pool.query('SELECT id FROM projects WHERE api_key = $1', [apiKey]);
+  if (check.rows.length === 0) return res.status(401).json({ error: 'Invalid API Key' });
+
+  const result = await pool.query('SELECT id, payload, created_at FROM app_data WHERE api_key = $1 ORDER BY id DESC', [apiKey]);
+  res.json({ success: true, count: result.rows.length, records: result.rows });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log('TOLIYO Server running on port ' + PORT));
+         
