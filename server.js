@@ -135,6 +135,7 @@ app.get('/guard.js', async (req, res) => {
       const GUARD_KEY = "${key}";
       const SERVER = window.location.origin.includes('localhost') ? window.location.origin : "https://onrender.com";
       
+      
       function reportCrash(type, msg, extra) {
         if (!GUARD_KEY) return;
         fetch(SERVER + "/api/ingest", {
