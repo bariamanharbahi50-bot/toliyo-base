@@ -509,7 +509,6 @@ app.post('/api/ingest', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
 app.get('/api/crashes', async (req, res) => {
   try {
     const result = await pool.query(
@@ -527,15 +526,16 @@ app.post('/api/ai-heal/:id', async (req, res) => {
   try {
     const crashRes = await pool.query('SELECT * FROM error_timemachine WHERE id = $1', [req.params.id]);
     if (crashRes.rows.length === 0) return res.status(404).json({ error: 'Crash not found' });
-    const crash = crashRes.rows;
+    const crash = crashRes.rows[0];
+    const safeMsg = (crash.message || 'Runtime Error').slice(0, 25);
 
-    const generatedPatch = `// TOLIYO Auto-Heal Patch for [${crash.error_type}]
-window.addEventListener('error', function(ev) {
-  if (ev.message && ev.message.includes(${JSON.stringify(crash.message.slice(0, 25))})) {
-    ev.preventDefault();
-    console.warn('🛡️ TOLIYO Self-Healed prevented crash:', ev.message);
-  }
-});`;
+    const generatedPatch = '// TOLIYO Auto-Heal Patch for [' + crash.error_type + ']\n' +
+      'window.addEventListener(\'error\', function(ev) {\n' +
+      '  if (ev.message && ev.message.indexOf(' + JSON.stringify(safeMsg) + ') !== -1) {\n' +
+      '    ev.preventDefault();\n' +
+      '    console.warn(\'🛡️ TOLIYO Self-Healed prevented crash:\', ev.message);\n' +
+      '  }\n' +
+      '});';
 
     await pool.query(
       'UPDATE error_timemachine SET ai_fix = $1, status = $2 WHERE id = $3',
