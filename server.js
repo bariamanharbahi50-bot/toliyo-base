@@ -296,7 +296,7 @@ app.get('/dashboard', (req, res) => {
         loadSites();
       }
 
-          async function loadSites() {
+            async function loadSites() {
         const res = await fetch('/api/sites?email=' + currentUser);
         const list = await res.json();
         const container = document.getElementById('siteList');
@@ -304,21 +304,27 @@ app.get('/dashboard', (req, res) => {
           container.innerHTML = '<p style="color:#94a3b8; font-size:13px;">No websites connected yet. Add one above!</p>';
           return;
         }
-        container.innerHTML = list.map(function(s) {
-          var scriptTag = '<scr' + 'ipt src="' + hostUrl + '/guard.js?key=' + s.guard_key + '"></scr' + 'ipt>';
-          var safeDisplay = '&lt;script src="' + hostUrl + '/guard.js?key=' + s.guard_key + '"&gt;&lt;/script&gt;';
-          return '<div class="site-box">' +
-            '<strong>' + s.site_name + '</strong>' +
+        container.innerHTML = '';
+        list.forEach(function(s) {
+          var box = document.createElement('div');
+          box.className = 'site-box';
+          var scriptCode = '<scr' + 'ipt src="' + hostUrl + '/guard.js?key=' + s.guard_key + '"></scr' + 'ipt>';
+          
+          box.innerHTML = '<strong>' + s.site_name + '</strong>' +
             '<div style="font-size:11px; color:#94a3b8; margin-top:4px;">Paste this 1-line script inside &lt;head&gt; of your website:</div>' +
-            '<div class="code-snippet">' + safeDisplay + '</div>' +
-            '<button class="btn-sm" onclick="openConsole(\'' + s.site_name + '\', \'' + s.guard_key + '\')">Open Time-Machine & Editor</button>' +
-            '<button class="btn-sm btn-sec" onclick="navigator.clipboard.writeText(\'' + scriptTag + '\'); alert(\'Script Copied!\')">Copy Script</button>' +
-            '<button class="btn-sm btn-danger" onclick="deleteSite(' + s.id + ')">Remove</button>' +
-          '</div>';
-        }).join('');
+            '<div class="code-snippet"></div>' +
+            '<button class="btn-sm open-btn">Open Time-Machine & Editor</button>' +
+            '<button class="btn-sm btn-sec copy-btn">Copy Script</button>' +
+            '<button class="btn-sm btn-danger del-btn">Remove</button>';
+            
+          box.querySelector('.code-snippet').textContent = scriptCode;
+          box.querySelector('.open-btn').onclick = function() { openConsole(s.site_name, s.guard_key); };
+          box.querySelector('.copy-btn').onclick = function() { navigator.clipboard.writeText(scriptCode); alert('Script Copied!'); };
+          box.querySelector('.del-btn').onclick = function() { deleteSite(s.id); };
+          container.appendChild(box);
+        });
       }
       
-
       async function deleteSite(id) {
         if (!confirm('Remove this website?')) return;
         await fetch('/api/sites/' + id, { method: 'DELETE' });
