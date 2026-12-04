@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOLIYO Guard Command Center</title>
+  <style>
+    body { margin: 0; padding: 18px; background: #070a10; color: #f8fafc; font-family: sans-serif; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .brand { color: #38bdf8; font-size: 22px; font-weight: 900; text-decoration: none; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 12px; background: #070a10; border: 1px solid #334155; border-radius: 8px; color: #fff; margin-bottom: 10px; }
+    button { width: 100%; padding: 12px; background: #38bdf8; color: #070a10; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .btn-sec { background: #1e293b; color: #fff; margin-top: 8px; }
+    .btn-ai { background: linear-gradient(90deg, #818cf8, #c084fc); color: #070a10; }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; margin-right: 6px; margin-top: 6px; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .site-box { background: #070a10; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 10px; }
+    .code-snippet { background: #1e293b; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 12px; word-break: break-all; margin: 8px 0; color: #38bdf8; }
+    .crash-item { background: #070a10; border: 1px solid #334155; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+    .badge-err { background: #ef4444; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    .badge-ok { background: #22c55e; color: #070a10; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    .ai-box { background: #1e1b4b; border: 1px solid #4338ca; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 11px; white-space: pre-wrap; margin: 8px 0; color: #c7d2fe; }
+    .hidden { display: none; }
+    .wallet-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; padding: 12px; border-radius: 8px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="/" class="brand">🛡️ TOLIYO GUARD</a>
+    <button id="logoutBtn" class="hidden btn-sm btn-sec" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Auth Section -->
+  <div id="authSection" class="card">
+    <h3 style="margin-top:0; color:#38bdf8;">Engineer Login / Register</h3>
+    <input type="email" id="email" placeholder="Work or developer email" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="auth('login')">Access Command Center</button>
+    <button class="btn-sec" onclick="auth('signup')">Create New Account</button>
+    <p id="authMsg" style="color:#f87171; font-size:13px;"></p>
+  </div>
+
+  <!-- Dashboard Section -->
+  <div id="dashSection" class="hidden">
+    <div class="wallet-bar">
+      <div>
+        <div style="font-size:12px; color:#94a3b8;">24h Free Trials Left: <strong id="freeLeft" style="color:#22c55e;">5/5</strong></div>
+        <div style="font-size:14px; font-weight:bold; color:#38bdf8;">Paid Credits: <span id="walletCredits">0</span></div>
+      </div>
+      <div>
+        <button class="btn-sm" onclick="buyCredits()">💳 Buy 5 Credits ($12 / ₹549)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0; color:#38bdf8;">+ Connect a Website</h3>
+      <input type="text" id="siteName" placeholder="Website Name (e.g. My Store)" />
+      <button onclick="addSite()">Generate 1-Line Guard Script</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Protected Websites</h3>
+      <div id="siteList">Loading...</div>
+    </div>
+
+    <!-- Console Card -->
+    <div id="consoleCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; color:#38bdf8;">⏱️ Time-Machine: <span id="activeSiteName"></span></h3>
+        <button class="btn-sm btn-sec" onclick="closeConsole()">Close</button>
+      </div>
+
+      <div style="margin-top:15px; border-top:1px solid #1e293b; padding-top:12px;">
+        <h4 style="margin:0 0 6px; color:#c084fc;">⚡ Mobile Live Hot-Patch</h4>
+        <textarea id="livePatchEditor" rows="4" placeholder="// Example: console.log('Patched');"></textarea>
+        <button class="btn-sm" onclick="deployHotPatch()">⚡ Push Live Patch Now</button>
+        <button class="btn-sm btn-sec" onclick="simulateTestCrash()">🧪 Simulate Test Crash</button>
+      </div>
+
+      <div style="margin-top:18px; border-top:1px solid #1e293b; padding-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="margin:0;">Recorded Crash Snapshots (<span id="crashCount">0</span>)</h4>
+          <button class="btn-sm btn-sec" onclick="loadCrashes()">Refresh</button>
+        </div>
+        <div id="crashList">Loading snapshots...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = localStorage.getItem('toliyo_guard_user');
+    let activeGuardKey = '';
+    const hostUrl = window.location.origin;
+
+    // जब Dodo Payments से आपका Checkout Link बन जाए, तो नीचे यहाँ पेस्ट करें:
+    const DODO_CHECKOUT_URL = ""; 
+
+    if (currentUser) showDashboard();
+
+    async function auth(type) {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const res = await fetch('/api/' + type, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('toliyo_guard_user', email);
+        currentUser = email;
+        showDashboard();
+      } else {
+        document.getElementById('authMsg').innerText = data.message;
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('dashSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      loadWallet();
+      loadSites();
+    }
+
+    function logout() {
+      localStorage.removeItem('toliyo_guard_user');
+      location.reload();
+    }
+
+    async function loadWallet() {
+      const res = await fetch('/api/user/wallet?email=' + currentUser);
+      const data = await res.json();
+      if (!data.error) {
+        document.getElementById('freeLeft').innerText = data.free_remaining + '/5';
+        document.getElementById('walletCredits').innerText = data.credits;
+      }
+    }
+
+    async function buyCredits() {
+      if (DODO_CHECKOUT_URL) {
+        window.open(DODO_CHECKOUT_URL + '?email=' + encodeURIComponent(currentUser), '_blank');
+        return;
+      }
+      const confirmTopup = confirm('Pack: 5 Error Credits = $12 USD (or ₹549 INR).\n\n(Test Mode: Click OK to simulate adding 5 Credits)');
+      if (!confirmTopup) return;
+
+      const res = await fetch('/api/user/add-credits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: currentUser, amount_credits: 5 })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message);
+        loadWallet();
+      }
+    }
+
+    async function addSite() {
+      const site_name = document.getElementById('siteName').value;
+      if (!site_name) return alert('Enter website name!');
+      await fetch('/api/sites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: currentUser, site_name })
+      });
+      document.getElementById('siteName').value = '';
+      loadSites();
+    }
+
+    async function loadSites() {
+      const res = await fetch('/api/sites?email=' + currentUser);
+      const list = await res.json();
+      const container = document.getElementById('siteList');
+      if (list.length === 0) {
+        container.innerHTML = '<p style="color:#94a3b8; font-size:13px;">No websites added yet.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      list.forEach(s => {
+        const box = document.createElement('div');
+        box.className = 'site-box';
+        const scriptCode = `<script src="${hostUrl}/guard.js?key=${s.guard_key}"><\/script>`;
+        box.innerHTML = `
+          <strong>${s.site_name}</strong>
+          <div class="code-snippet"></div>
+          <button class="btn-sm open-btn">Open Time-Machine</button>
+          <button class="btn-sm btn-sec copy-btn">Copy Script</button>
+          <button class="btn-sm btn-danger del-btn">Remove</button>
+        `;
+        box.querySelector('.code-snippet').textContent = scriptCode;
+        box.querySelector('.open-btn').onclick = () => openConsole(s.site_name, s.guard_key);
+        box.querySelector('.copy-btn').onclick = () => { navigator.clipboard.writeText(scriptCode); alert('Copied!'); };
+        box.querySelector('.del-btn').onclick = () => deleteSite(s.id);
+        container.appendChild(box);
+      });
+    }
+
+    async function deleteSite(id) {
+      if (!confirm('Remove this website?')) return;
+      await fetch('/api/sites/' + id, { method: 'DELETE' });
+      closeConsole();
+      loadSites();
+    }
+
+    async function openConsole(name, guardKey) {
+      activeGuardKey = guardKey;
+      document.getElementById('activeSiteName').innerText = name;
+      document.getElementById('consoleCard').classList.remove('hidden');
+      const res = await fetch('/api/sites/patch?key=' + guardKey);
+      const data = await res.json();
+          document.getElementById('livePatchEditor').value = data.live_patch_code || '';
+      loadCrashes();
+    }
+
+    function closeConsole() {
+      document.getElementById('consoleCard').classList.add('hidden');
+      activeGuardKey = '';
+    }
+
+    async function deployHotPatch() {
+      const code = document.getElementById('livePatchEditor').value;
+      await fetch('/api/sites/patch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guard_key: activeGuardKey, live_patch_code: code })
+      });
+      alert('Live Hot-Patch Deployed Instantly!');
+    }
+
+    async function simulateTestCrash() {
+      const res = await fetch('/api/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guard_key: activeGuardKey,
+          error_type: 'CHECKOUT_API_TIMEOUT',
+          message: 'TypeError: Cannot read properties of undefined (reading totalPrice)',
+          page_url: 'https://example-store.com',
+          device_info: 'Mobile Chrome / Android',
+          snapshot: { cartItems: 3, latency: '5200ms' }
+        })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.error);
+      }
+      loadWallet();
+      loadCrashes();
+    }
+
+    async function loadCrashes() {
+      if (!activeGuardKey) return;
+      const res = await fetch('/api/crashes?key=' + activeGuardKey);
+      const list = await res.json();
+      document.getElementById('crashCount').innerText = list.length;
+      const container = document.getElementById('crashList');
+      if (list.length === 0) {
+        container.innerHTML = '<p style="color:#94a3b8; font-size:13px;">No crashes recorded yet.</p>';
+        return;
+      }
+      container.innerHTML = list.map(c => `
+        <div class="crash-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge-err">${c.error_type}</span>
+            <span class="badge-ok">${c.status}</span>
+          </div>
+          <div style="font-family:monospace; font-size:12px; color:#fca5a5; margin:6px 0;">${c.message}</div>
+          <div style="font-size:11px; color:#94a3b8; margin-bottom:6px;">URL: ${c.page_url} • ${new Date(c.created_at).toLocaleString()}</div>
+          ${c.ai_fix ? `<div class="ai-box"><strong>🤖 AI Self-Healing Patch:</strong>\n${c.ai_fix}</div>` : ''}
+          <div>
+            <button class="btn-sm btn-ai" onclick="generateAiFix(${c.id})">🤖 AI Self-Heal Fix</button>
+            <button class="btn-sm btn-sec" onclick="applyFixToEditor(${c.id})">Load to Editor</button>
+            <button class="btn-sm btn-danger" onclick="deleteCrash(${c.id})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function deleteCrash(crashId) {
+      if (!confirm('Delete this crash snapshot permanently?')) return;
+      const res = await fetch('/api/crashes/' + crashId, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        loadCrashes();
+      } else {
+        alert('Failed to delete');
+      }
+    }
+
+    async function generateAiFix(crashId) {
+      const res = await fetch('/api/ai-heal/' + crashId, { method: 'POST' });
+      const data = await res.json();
+      if (data.success) loadCrashes();
+    }
+
+    async function applyFixToEditor(crashId) {
+      const res = await fetch('/api/crashes?key=' + activeGuardKey);
+      const list = await res.json();
+      const item = list.find(x => x.id === crashId);
+      if (item && item.ai_fix) {
+        document.getElementById('livePatchEditor').value = item.ai_fix;
+        alert('AI Patch loaded into Mobile Editor! Click "Push Live Patch Now".');
+      }
+    }
+  </script>
+</body>
+</html>
