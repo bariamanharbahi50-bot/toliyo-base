@@ -1,76 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TOLIYO GUARD - Self-Healing Web & Time-Machine</title>
-<style>
-body { margin: 0; padding: 20px 20px; background: #f0f2f5; color: #0f172a; font-family: sans-serif; line-height: 1.6; }
-.badge-top { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-.logo { font-size: 36px; font-weight: 900; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.tag { color: #4a2b8f; font-size: 18px; margin-top: 10px; font-weight: 500; }
-.btn { display: inline-block; padding: 14px 26px; margin: 10px 6px 0 0; border-radius: 8px; text-decoration: none; font-weight: 700; }
-.btn-primary { background: #38bdf8; color: #070a10; }
-.btn-outline { border: 1px solid #38bdf8; color: #070a10; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 30px; }
-.feat { background: #f6f7f2; border: 1px solid #e3e3e3; padding: 20px; border-radius: 12px; }
-.feat h4 { margin: 0 0 8px; color: #38bdf8; font-size: 16px; }
-.feat p { margin: 0; color: #4a2b8f; font-size: 14px; }
-.pricing-box { background: #f6f7f2; border: 1px solid #38bdf8; padding: 24px; border-radius: 12px; margin-top: 30px; }
-footer { margin-top: 50px; border-top: 1px solid #e2e3e3; padding-top: 20px; font-size: 13px; color: #94a3b8; }
-footer a { color: #38bdf8; text-decoration: none; margin-right: 15px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOLIYO GUARD - AI Self-Healing Website Monitor</title>
+  <style>
+    body { background: #0a0f1c; color: #ffffff; font-family: system-ui, sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #1e293b; background: #0d1323; }
+    .logo { font-size: 20px; font-weight: bold; color: #38bdf8; }
+    .container { max-width: 500px; margin: auto; padding: 24px 16px; text-align: center; }
+    .hero-badge { display: inline-block; background: #1e1b4b; color: #c084fc; border: 1px solid #4c1d95; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 16px; }
+    h1 { font-size: 28px; line-height: 1.3; margin: 0 0 12px 0; }
+    p { color: #94a3b8; font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
+    .card { background: #131c31; border-radius: 12px; padding: 20px; border: 1px solid #1e293b; text-align: left; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #2d3748; background: #0d1323; color: #fff; box-sizing: border-box; margin-bottom: 12px; font-size: 15px; }
+    button { width: 100%; background: #29b6f6; color: #050a14; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+    .features { display: grid; gap: 12px; margin-top: 24px; text-align: left; }
+    .feat-item { background: #131c31; padding: 14px; border-radius: 10px; border: 1px solid #1e293b; font-size: 14px; }
+    .feat-item strong { color: #38bdf8; display: block; margin-bottom: 4px; }
+    footer { text-align: center; padding: 16px; border-top: 1px solid #1e293b; font-size: 13px; color: #64748b; }
+    footer a { color: #38bdf8; text-decoration: none; margin: 0 8px; }
+  </style>
 </head>
 <body>
-<div class="badge-top">NEXT-GEN WEB INFRASTRUCTURE</div>
-<div class="logo">TOLIYO GUARD</div>
-<div class="tag">Self-Healing Cloud, Live Traffic Time-Machine & Instant AI Hot-Patching for Websites Worldwide</div>
+  <header>
+    <div class="logo">🛡️ TOLIYO GUARD</div>
+    <a href="/dashboard" style="color:#38bdf8; text-decoration:none; font-weight:bold; font-size:14px;">Dashboard →</a>
+  </header>
 
-<a href="/dashboard" class="btn btn-primary">Open Command Center</a>
-<a href="/status" class="btn btn-outline">Engine Health</a>
+  <div class="container">
+    <div class="hero-badge">⚡ 1-Line AI Self-Healing Protection</div>
+    <h1>Stop Website Crashes Before Customers Notice</h1>
+    <p>Add one script to your site. TOLIYO GUARD catches runtime errors in real-time and deploys AI hot-patches automatically.</p>
 
-<h3 style="margin-top: 40px; color: #4a2b8f;">How It Works (User Guidelines)</h3>
-<div class="grid">
-<div class="feat">
-<h4>1. Register & Get 1-Line Script</h4>
-<p>Create an account, add your website name, and copy your unique <code>guard.js</code> script tag.</p>
-</div>
-<div class="feat">
-<h4>2. Paste in Website &lt;head&gt;</h4>
-<p>Add the script to your website's HTML header. Zero complex setup required.</p>
-</div>
-<div class="feat">
-<h4>3. Real-Time Crash Capture</h4>
-<p>Whenever a user faces a JS error or API timeout, TOLIYO captures the exact browser snapshot.</p>
-</div>
-<div class="feat">
-<h4>4. Click AI Self-Heal</h4>
-<p>Generate an AI patch and push it live immediately without redeploying your entire site.</p>
-</div>
-</div>
+    <div class="card">
+      <h3 style="margin-top:0; color:#fff;">Get Started Free (5 Trials)</h3>
+      <input type="email" id="userEmail" placeholder="Enter your email address" required>
+      <button onclick="loginUser()">Open Dashboard →</button>
+    </div>
 
-<div class="pricing-box">
-<h3 style="margin-top:0; color:#38bdf8;">Simple & Transparent Global Pricing</h3>
-<p><strong>Daily Free Trial - <strong>5 Crash Captures FREE</strong> every 24 hours for all accounts</p>
-<p><strong>Prepaid Credit Pack (After Free Limit)</strong></p>
-<ul style="color:#4a2b8f;">
-<li><strong>India (INR):</strong> ₹549 for 5 Error Credits (₹110 per error capture)</li>
-<li><strong>International (USD):</strong> $12.00 for 5 Error Credits ($2.40 per error capture)</li>
-<li><strong>India (INR):</strong> ₹1199 for 11 Error Credits (Pro Pack)</li>
-<li><strong>International (USD):</strong> $24.00 for 11 Error Credits (Pro Pack)</li>
-</ul>
-<a href="/dashboard" class="btn btn-primary">Start Free Trial Now</a>
-<br>
-<a href="https://test.checkout.dodopayments.com/buy/pdt_0NtP8anQU7Y9CmcApumwN?quantity=1" target="_blank" class="btn btn-primary">Buy 5 Credits - $12</a>
-<a href="https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1" target="_blank" class="btn btn-primary">Buy 11 Credits - Pro Pack - $24</a>
-</div>
+    <div class="features">
+      <div class="feat-item">
+        <strong>🔌 1-Line Integration</strong>
+        Paste a single &lt;script&gt; tag into any HTML, React, or AI Studio store.
+      </div>
+      <div class="feat-item">
+        <strong>🤖 Instant AI Self-Heal</strong>
+        Automatically generates safe runtime patches for JS & API timeouts.
+      </div>
+      <div class="feat-item">
+        <strong>⏪ Live Time-Machine Push</strong>
+        Deploy or roll back live fixes without redeploying your website.
+      </div>
+    </div>
+  </div>
 
-<footer>
-<p>© 2026 TOLIYO GUARD. All rights reserved.</p>
-<a href="/legal.html#terms">Terms & Conditions</a>
-<a href="/legal.html#privacy">Privacy Policy</a>
-<a href="/legal.html#refund">Refund Policy</a>
-<a href="/legal.html#contact">Contact Us</a>
-</footer>
+  <footer>
+    © 2026 TOLIYO GUARD • <a href="/legal.html">Terms, Privacy & Refund Policy</a>
+  </footer>
+
+  <script>
+    function loginUser() {
+      const email = document.getElementById('userEmail').value.trim();
+      if (!email) return alert('Please enter your email');
+      localStorage.setItem('toliyo_email', email);
+      window.location.href = '/dashboard';
+    }
+  </script>
 </body>
 </html>
+
