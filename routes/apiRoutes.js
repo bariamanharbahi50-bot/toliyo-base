@@ -62,7 +62,7 @@ router.get('/user/wallet', async (req, res) => {
 });
 
 // 4. Dodo Payments Auto-Webhook (Supports 5 & 11 Credits Packs)
-router.post('/api/webhook/dodo', async (req, res) => {
+router.post('/webhook/dodo', async (req, res) => {
   try {
     const event = req.body;
     if (event && (event.type === 'payment.succeeded' || event.event_type === 'payment.succeeded')) {
