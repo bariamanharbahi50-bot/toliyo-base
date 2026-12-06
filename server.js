@@ -21,15 +21,14 @@ app.get('/guard.js', async (req, res) => {
   try {
     if (key) {
       const site = await pool.query('SELECT live_patch_code FROM sites WHERE guard_key = $1', [key]);
-      if (site.rows.length > 0) livePatch = site.rows[0].live_patch_code;
+      if (site.rows.length > 0) livePatch = site.rows[0].live_patch_code || '';
     }
   } catch (e) {}
 
   res.send(`
     (function() {
       const GUARD_KEY = "${key}";
-      const SERVER = window.location.origin.includes('localhost') ? window.location.origin : "https://toliyo-base-1.onrender.com";
-      
+      const SERVER = window.location.origin.includes('localhost') ? 'http://localhost:3000' : 'https://onrender.com';
 
       function reportCrash(type, msg, extra) {
         if (!GUARD_KEY) return;
@@ -42,7 +41,7 @@ app.get('/guard.js', async (req, res) => {
             message: String(msg),
             page_url: window.location.href,
             device_info: navigator.userAgent,
-            snapshot: { screen: window.innerWidth + "x" + window.innerHeight, ...extra }
+            snapshot: { screen: window.innerWidth + "x" + window.innerHeight, extra: extra }
           })
         }).catch(() => {});
       }
@@ -69,7 +68,7 @@ app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
-app.use('/', apiRoutes);
+app.use('/api', apiRoutes);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('🛡️ TOLIYO GUARD Server running on port ' + PORT));
+app.listen(PORT, () => console.log(`🛡️ TOLIYO GUARD Server running on port ${PORT}`));
