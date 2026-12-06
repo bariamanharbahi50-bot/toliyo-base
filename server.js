@@ -9,21 +9,24 @@ const apiRoutes = require('./routes/apiRoutes');
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
-
 app.use(express.static(path.join(__dirname, 'public')));
 
 initDB();
 
+// 1-Line Guard Script Endpoint
 app.get('/guard.js', async (req, res) => {
   res.setHeader('Content-Type', 'application/javascript');
   const key = req.query.key || '';
   let livePatch = '';
+
   try {
     if (key) {
       const site = await pool.query('SELECT live_patch_code FROM sites WHERE guard_key = $1', [key]);
       if (site.rows.length > 0) livePatch = site.rows[0].live_patch_code || '';
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error("Patch fetch error:", e.message);
+  }
 
   res.send(`
     (function() {
@@ -41,7 +44,7 @@ app.get('/guard.js', async (req, res) => {
             message: String(msg),
             page_url: window.location.href,
             device_info: navigator.userAgent,
-            snapshot: { screen: window.innerWidth + "x" + window.innerHeight, extra: extra }
+            snapshot: { screen: window.innerWidth + "x" + window.innerHeight, ...extra }
           })
         }).catch(() => {});
       }
@@ -71,4 +74,4 @@ app.get('/dashboard', (req, res) => {
 app.use('/api', apiRoutes);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🛡️ TOLIYO GUARD Server running on port ${PORT}`));
+app.listen(PORT, () => console.log(\`🛡️ TOLIYO GUARD Server running on port \${PORT}\`));
