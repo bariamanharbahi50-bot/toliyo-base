@@ -6,21 +6,39 @@
 <title>Toliyo Guard - Dashboard</title>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif}
-  body{background:#f1f5f9;padding:12px}
-  .top{background:#fff;padding:14px 16px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-  .top b{font-size:20px}
-  .top span{font-size:13px;color:#64748b}
-  .logout{background:#fee2e2;color:#dc2626;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer}
-  .card{background:#fff;border-radius:16px;padding:16px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-  .user{display:flex;align-items:center;gap:12px}
-  .avatar{width:48px;height:48px;background:#e0e7ff;color:#4338ca;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
-  .plan-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-  .plan{background:#f8fafc;padding:10px 12px;border-radius:10px;flex:1}
-  .plan small{color:#64748b}
-  .plan b{font-size:16px}
-  .buy-btn{background:#2563eb;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;margin-left:8px}
-  .buy-pro{background:#7c3aed;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;margin-left:8px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-
- 
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f1f5f9;padding:12px}
+.top{background:#fff;padding:14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+.logout{background:#fee2e2;color:#dc2626;border:none;padding:8px 14px;border-radius:8px;font-weight:700}
+.card{background:#fff;border-radius:16px;padding:16px;margin-top:12px}
+.plan-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.buy-btn{background:#2563eb;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.box{background:#fff;border-radius:16px;padding:16px}
+.box h2{font-size:32px}
+.add-btn{background:#2563eb;color:#fff;border:none;padding:10px;width:100%;border-radius:10px;font-weight:700;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><div><b>Toliyo Guard</b><br><span style="font-size:13px;color:#64748b">Member Management</span></div><button class="logout" onclick="logout()">Logout</button></div>
+<div class="card"><b style="font-size:18px">Ramesh Baria</b><br><span id="userEmail" style="color:#64748b;font-size:13px">ramesh@example.com</span><div class="plan-row"><div><small>Current Plan</small><br><b>Free Plan</b></div><button class="buy-btn" onclick="buyCredits()">Buy 5 Credits</button></div></div>
+<div class="grid"><div class="box"><small>Free Credits</small><h2>4</h2><p>Available</p></div><div class="box"><small>Paid Credits</small><h2>5</h2><p>Active</p></div><div class="box"><small>Members</small><h2>0</h2><p>0 active</p></div><div class="box"><small>Active Guards</small><h2>0</h2><p>On duty now</p></div></div>
+<h3 style="margin:16px 0 8px">Members</h3><div class="card">No members yet<br><span style="font-size:13px;color:#64748b">Add your first member to get started</span></div><button class="add-btn" onclick="addMember()">+ Add Member</button>
+<h3 style="margin:16px 0 8px">Active Guards</h3><div class="card"><b>No active guards</b><p style="font-size:13px;color:#64748b">No guards are currently on duty</p></div><script>
+const API="https://toliyo-api.onrender.com";
+function logout(){localStorage.removeItem("toliyo_token");location.href="index.html"}
+function buyCredits(){alert("Razorpay coming soon - 5 Credits")}
+function addMember(){alert("Add Member coming soon")}
+async function load(){
+let t=localStorage.getItem("toliyo_token");
+if(!t){location.href="index.html";return}
+try{
+let r=await fetch(API+"/api/dashboard",{headers:{Authorization:"Bearer "+t}});
+let d=await r.json();
+if(d.user) document.getElementById("userEmail").innerText=d.user.email;
+}catch(e){}
+}
+load();
+</script>
+</body>
+</html>
