@@ -29,7 +29,6 @@
     <button class="dark" onclick="logout()">Logout</button>
   </div>
 
-  <!-- Credit & Trial Balance Card -->
   <div class="card">
     <div style="font-size:12px; color:#94a3b8; margin-bottom:8px;">Account: <strong id="userEmailDisplay" style="color:#fff;"></strong></div>
     <div class="credit-grid">
@@ -43,7 +42,7 @@
       </div>
     </div>
 
-    <a href="https://dodopayments.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+    <a href="https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
       <button class="full">💳 Buy 5 Credits ($12 / ₹549)</button>
     </a>
     <a href="https://dodopayments.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
@@ -51,20 +50,17 @@
     </a>
   </div>
 
-  <!-- Add Website Section -->
   <div class="card">
     <h2>+ Connect a Website</h2>
     <input type="text" id="siteName" placeholder="Website Name (e.g. https://my-store.com)">
     <button class="full" onclick="addSite()">Generate 1-Line Guard Script</button>
   </div>
 
-  <!-- Protected Websites List with Copy & Remove Buttons -->
   <div class="card">
     <h2>Protected Websites</h2>
     <div id="sitesList">Loading...</div>
   </div>
 
-  <!-- Live Time-Machine Patch Editor -->
   <div class="card">
     <h2>⚡ Live Time-Machine Editor</h2>
     <input type="text" id="activeGuardKey" placeholder="Select a website above to load Guard Key">
@@ -73,7 +69,6 @@
     <button class="full dark" onclick="simulateCrash()">🧪 Simulate Test Crash</button>
   </div>
 
-  <!-- Recorded Crash Snapshots -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <h2 style="margin:0;">Recorded Crash Snapshots</h2>
@@ -204,3 +199,4 @@
   </script>
 </body>
 </html>
+
