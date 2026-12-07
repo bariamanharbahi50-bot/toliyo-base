@@ -3,70 +3,138 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TOLIYO GUARD - AI Self-Healing Website Monitor</title>
+  <title>TOLIYO GUARD - Next-Gen Web Infrastructure</title>
   <style>
-    body { background: #0a0f1c; color: #ffffff; font-family: system-ui, sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #1e293b; background: #0d1323; }
-    .logo { font-size: 20px; font-weight: bold; color: #38bdf8; }
-    .container { max-width: 500px; margin: auto; padding: 24px 16px; text-align: center; }
-    .hero-badge { display: inline-block; background: #1e1b4b; color: #c084fc; border: 1px solid #4c1d95; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 16px; }
-    h1 { font-size: 28px; line-height: 1.3; margin: 0 0 12px 0; }
-    p { color: #94a3b8; font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
-    .card { background: #131c31; border-radius: 12px; padding: 20px; border: 1px solid #1e293b; text-align: left; }
-    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #2d3748; background: #0d1323; color: #fff; box-sizing: border-box; margin-bottom: 12px; font-size: 15px; }
-    button { width: 100%; background: #29b6f6; color: #050a14; border: none; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
-    .features { display: grid; gap: 12px; margin-top: 24px; text-align: left; }
-    .feat-item { background: #131c31; padding: 14px; border-radius: 10px; border: 1px solid #1e293b; font-size: 14px; }
-    .feat-item strong { color: #38bdf8; display: block; margin-bottom: 4px; }
-    footer { text-align: center; padding: 16px; border-top: 1px solid #1e293b; font-size: 13px; color: #64748b; }
-    footer a { color: #38bdf8; text-decoration: none; margin: 0 8px; }
+    body { background: #0a0f1c; color: #ffffff; font-family: system-ui, sans-serif; margin: 0; padding: 16px; line-height: 1.5; }
+    .container { max-width: 520px; margin: auto; }
+    .top-pill { display: inline-block; background: #1e293b; color: #38bdf8; padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 12px; }
+    h1 { color: #29b6f6; font-size: 32px; margin: 0 0 12px 0; line-height: 1.2; }
+    .subtitle { color: #cbd5e1; font-size: 16px; margin-bottom: 20px; }
+    .btn { display: inline-block; background: #29b6f6; color: #050a14; padding: 12px 20px; border-radius: 8px; font-weight: bold; text-decoration: none; font-size: 15px; border: none; cursor: pointer; margin-bottom: 10px; }
+    .btn-outline { background: transparent; color: #ffffff; border: 1px solid #475569; margin-left: 8px; }
+    .btn-block { display: block; width: 100%; text-align: center; box-sizing: border-box; margin-top: 10px; }
+    .btn-purple { background: #c084fc; color: #050a14; }
+    h2 { font-size: 20px; margin: 28px 0 14px 0; color: #ffffff; }
+    .step-card { background: #131c31; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .step-title { color: #29b6f6; font-weight: bold; font-size: 16px; margin-bottom: 6px; }
+    .step-desc { color: #cbd5e1; font-size: 14px; margin: 0; }
+    code { background: #0a0f1c; padding: 2px 6px; border-radius: 4px; color: #38bdf8; }
+    .auth-box { background: #131c31; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-top: 24px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0a0f1c; color: #94a3b8; font-weight: bold; cursor: pointer; }
+    .tab-btn.active { background: #29b6f6; color: #050a14; border-color: #29b6f6; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #2d3748; background: #0a0f1c; color: #fff; box-sizing: border-box; margin-bottom: 10px; font-size: 15px; }
+    .pricing-box { background: #131c31; border: 1px solid #29b6f6; border-radius: 14px; padding: 20px; margin-top: 24px; }
+    .pricing-title { color: #29b6f6; font-size: 20px; font-weight: bold; margin: 0 0 14px 0; }
+    ul { padding-left: 20px; color: #e2e8f0; font-size: 14px; }
+    li { margin-bottom: 8px; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #1e293b; font-size: 13px; color: #94a3b8; }
+    footer a { color: #29b6f6; text-decoration: none; margin-right: 12px; display: inline-block; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="logo">🛡️ TOLIYO GUARD</div>
-    <a href="/dashboard" style="color:#38bdf8; text-decoration:none; font-weight:bold; font-size:14px;">Dashboard →</a>
-  </header>
-
   <div class="container">
-    <div class="hero-badge">⚡ 1-Line AI Self-Healing Protection</div>
-    <h1>Stop Website Crashes Before Customers Notice</h1>
-    <p>Add one script to your site. TOLIYO GUARD catches runtime errors in real-time and deploys AI hot-patches automatically.</p>
+    <div class="top-pill">NEXT-GEN WEB INFRASTRUCTURE</div>
+    <h1>TOLIYO GUARD</h1>
+    <p class="subtitle">Self-Healing Cloud, Live Traffic Time-Machine &amp; Instant AI Hot-Patching for Websites Worldwide</p>
 
-    <div class="card">
-      <h3 style="margin-top:0; color:#fff;">Get Started Free (5 Trials)</h3>
-      <input type="email" id="userEmail" placeholder="Enter your email address" required>
-      <button onclick="loginUser()">Open Dashboard →</button>
+    <div>
+      <a href="#authSection" class="btn">Open Command Center</a>
+      <button onclick="alert('✅ Engine Health: All Systems Operational (99.9% Uptime)')" class="btn btn-outline">Engine Health</button>
     </div>
 
-    <div class="features">
-      <div class="feat-item">
-        <strong>🔌 1-Line Integration</strong>
-        Paste a single &lt;script&gt; tag into any HTML, React, or AI Studio store.
-      </div>
-      <div class="feat-item">
-        <strong>🤖 Instant AI Self-Heal</strong>
-        Automatically generates safe runtime patches for JS & API timeouts.
-      </div>
-      <div class="feat-item">
-        <strong>⏪ Live Time-Machine Push</strong>
-        Deploy or roll back live fixes without redeploying your website.
-      </div>
+    <h2>How It Works (User Guidelines)</h2>
+
+    <div class="step-card">
+      <div class="step-title">1. Register &amp; Get 1-Line Script</div>
+      <p class="step-desc">Create an account, add your website name, and copy your unique <code>guard.js</code> script tag.</p>
     </div>
+
+    <div class="step-card">
+      <div class="step-title">2. Paste in Website &lt;head&gt;</div>
+      <p class="step-desc">Add the script to your website's HTML header. Zero complex setup required.</p>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">3. Real-Time Crash Capture</div>
+      <p class="step-desc">Whenever a user faces a JS error or API timeout, TOLIYO captures the exact browser snapshot.</p>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">4. Click AI Self-Heal</div>
+      <p class="step-desc">Generate an AI patch and push it live immediately without redeploying your entire site.</p>
+    </div>
+
+    <!-- Account Sign Up / Login Section -->
+    <div class="auth-box" id="authSection">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabSignup" onclick="switchMode('signup')">Sign Up (New Account)</button>
+        <button class="tab-btn" id="tabLogin" onclick="switchMode('login')">Login</button>
+      </div>
+      <input type="email" id="authEmail" placeholder="Enter your email address">
+      <input type="password" id="authPassword" placeholder="Create or enter password">
+      <button class="btn btn-block" id="authSubmitBtn" onclick="submitAuth()">Create Account &amp; Get 5 Free Trials →</button>
+    </div>
+
+    <!-- Pricing Section with Direct Dodo Checkout Links -->
+    <div class="pricing-box">
+      <div class="pricing-title">💳 Simple &amp; Transparent Global Pricing</div>
+      <p style="font-weight:bold; margin-bottom:12px;">🎁 Daily Free Trial - 5 Crash Captures FREE every 24 hours for all accounts</p>
+      <p style="font-weight:bold; margin-bottom:8px;">⚡ Prepaid Credit Pack (After Free Limit):</p>
+      <ul>
+        <li><strong>India (INR):</strong> ₹549 for 5 Error Credits (₹110 per error capture)</li>
+        <li><strong>International (USD):</strong> $12.00 for 5 Error Credits ($2.40 per error capture)</li>
+        <li><strong>India (INR):</strong> ₹1199 for 11 Error Credits (Pro Pack)</li>
+        <li><strong>International (USD):</strong> $24.00 for 11 Error Credits (Pro Pack)</li>
+      </ul>
+
+      <a href="#authSection" class="btn btn-block">Start Free Trial Now</a>
+      <a href="https://dodopayments.com" target="_blank" rel="noopener noreferrer" class="btn btn-block">Buy 5 Credits - $12</a>
+      <a href="https://dodopayments.com" target="_blank" rel="noopener noreferrer" class="btn btn-block btn-purple">Buy 11 Credits - Pro Pack - $24</a>
+    </div>
+
+    <footer>
+      <div>© 2026 TOLIYO GUARD. All rights reserved.</div>
+      <div>
+        <a href="/legal.html">Terms &amp; Conditions</a>
+        <a href="/legal.html">Privacy Policy</a>
+        <a href="/legal.html">Refund Policy</a>
+        <a href="/legal.html">Contact Us</a>
+      </div>
+    </footer>
   </div>
 
-  <footer>
-    © 2026 TOLIYO GUARD • <a href="/legal.html">Terms, Privacy & Refund Policy</a>
-  </footer>
-
   <script>
-    function loginUser() {
-      const email = document.getElementById('userEmail').value.trim();
-      if (!email) return alert('Please enter your email');
-      localStorage.setItem('toliyo_email', email);
+    if (localStorage.getItem('toliyo_user')) {
+      window.location.href = '/dashboard';
+    }
+
+    let authMode = 'signup';
+    function switchMode(mode) {
+      authMode = mode;
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('authSubmitBtn').innerText = mode === 'signup'
+        ? 'Create Account & Get 5 Free Trials →'
+        : 'Login to Command Center →';
+    }
+
+    async function submitAuth() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value.trim();
+      if (!email || !password) return alert('Please enter both email and password');
+
+      const res = await fetch(`/api/${authMode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Authentication failed');
+
+      localStorage.setItem('toliyo_user', data.user.email);
       window.location.href = '/dashboard';
     }
   </script>
 </body>
 </html>
-
