@@ -1,7 +1,7 @@
 {
   "name": "toliyo-base",
   "version": "1.0.0",
-  "description": "TOLIYO GUARD - AI Self-Healing Website Monitor",
+  "description": "TOLIYO GUARD - Next-Gen AI Self-Healing Web Infrastructure",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -13,3 +13,4 @@
     "pg": "^8.11.5"
   }
 }
+
