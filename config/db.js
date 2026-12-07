@@ -12,11 +12,15 @@ const initDB = async () => {
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         email VARCHAR(255) UNIQUE NOT NULL,
-        password VARCHAR(255) NOT NULL,
+        password VARCHAR(255) DEFAULT '',
         credits INT DEFAULT 0,
         free_trials INT DEFAULT 5,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
+
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS password VARCHAR(255) DEFAULT '';
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS credits INT DEFAULT 0;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS free_trials INT DEFAULT 5;
 
       CREATE TABLE IF NOT EXISTS sites (
         id SERIAL PRIMARY KEY,
@@ -26,6 +30,9 @@ const initDB = async () => {
         live_patch_code TEXT DEFAULT '',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
+
+      ALTER TABLE sites ADD COLUMN IF NOT EXISTS user_email VARCHAR(255) DEFAULT '';
+      ALTER TABLE sites ADD COLUMN IF NOT EXISTS live_patch_code TEXT DEFAULT '';
 
       CREATE TABLE IF NOT EXISTS crashes (
         id SERIAL PRIMARY KEY,
@@ -38,7 +45,7 @@ const initDB = async () => {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
-    console.log("✅ TOLIYO GUARD Database Ready");
+    console.log("✅ TOLIYO GUARD Database Ready & Columns Updated");
   } catch (err) {
     console.error("❌ DB Init Error:", err.message);
   }
