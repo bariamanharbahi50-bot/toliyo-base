@@ -1,202 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TOLIYO GUARD - Command Center</title>
-  <style>
-    body { background: #0a0f1c; color: #ffffff; font-family: system-ui, sans-serif; padding: 16px; margin: 0; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .logo { font-size: 22px; font-weight: bold; color: #29b6f6; }
-    .card { background: #131c31; border-radius: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid #1e293b; }
-    h2 { margin-top: 0; font-size: 18px; color: #ffffff; }
-    input, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #2d3748; background: #0d1323; color: #fff; box-sizing: border-box; margin-bottom: 10px; font-size: 14px; }
-    button { background: #29b6f6; color: #050a14; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-right: 6px; margin-top: 6px; font-size: 14px; }
-    button.full { width: 100%; margin-right: 0; }
-    button.purple { background: #c084fc; color: #050a14; }
-    button.dark { background: #263147; color: #ffffff; border: 1px solid #3b4863; }
-    button.red { background: #ef4444; color: #ffffff; }
-    pre { background: #0d1323; padding: 12px; border-radius: 8px; overflow-x: auto; color: #38bdf8; font-size: 13px; border: 1px solid #1e293b; white-space: pre-wrap; word-break: break-all; }
-    pre.ai-box { background: #1e1b4b; border: 1px solid #4c1d95; color: #e2e8f0; }
-    .badge-red { background: #ef4444; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
-    .badge-green { background: #22c55e; color: #052e16; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: 6px; }
-    .credit-grid { display: flex; justify-content: space-between; background: #0d1323; padding: 12px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOLIYO GUARD - Command Center</title>
+<style>
+  body { background: #0a0f1c; color: #ffffff; font-family: system-ui, sans-serif; padding: 16px; margin: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .logo { font-size: 22px; font-weight: bold; color: #29b6f6; }
+  .card { background: #131c31; border-radius: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid #1e293b; }
+  h2 { margin-top: 0; font-size: 18px; color: #ffffff; }
+  input, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #2d3748; background: #0d1323; color: #fff; box-sizing: border-box; margin-bottom: 10px; font-size: 14px; }
+  button { background: #29b6f6; color: #050a14; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-right: 6px; margin-top: 6px; font-size: 14px; }
+  button.full { width: 100%; margin-right: 0; }
+  button.purple { background: #c084fc; color: #050a14; }
+  button.dark { background: #263147; color: #ffffff; border: 1px solid #3b4863; }
+  button.red { background: #ef4444; color: #ffffff; }
+  pre { background: #0d1323; padding: 12px; border-radius: 8px; overflow-x: auto; color: #38bdf8; font-size: 13px; border: 1px solid #1e293b; white-space: pre-wrap; word-break: break-all; }
+  pre.ai-box { background: #1e1b4b; border: 1px solid #4c1d95; color: #e2e8f0; }
+  .badge-red { background: #ef4444; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+  .badge-green { background: #22c55e; color: #052e16; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: 6px; }
+  .credit-grid { display: flex; justify-content: space-between; background: #0d1323; padding: 12px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 12px; }
+</style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="logo">🛡️ TOLIYO GUARD</div>
-    <button class="dark" onclick="logout()">Logout</button>
-  </div>
+<div class="topbar">
+  <div class="logo">🛡️ TOLIYO GUARD</div>
+  <button class="dark" onclick="logout()">Logout</button>
+</div>
 
-  <div class="card">
-    <div style="font-size:12px; color:#94a3b8; margin-bottom:8px;">Account: <strong id="userEmailDisplay" style="color:#fff;"></strong></div>
-    <div class="credit-grid">
-      <div>
-        <div style="font-size:12px; color:#94a3b8;">24h Free Trials Left</div>
-        <div style="font-size:18px; font-weight:bold; color:#22c55e;"><span id="trialsCount">5</span>/5</div>
-      </div>
-      <div style="text-align:right;">
-        <div style="font-size:12px; color:#94a3b8;">Paid Credits Available</div>
-        <div style="font-size:18px; font-weight:bold; color:#29b6f6;"><span id="creditsCount">0</span> Credits</div>
-      </div>
+<div class="card">
+  <div style="font-size:12px; color:#94a3b8; margin-bottom:8px;">Account: <strong id="userEmailDisplay" style="color:#fff;"></strong></div>
+  <div class="credit-grid">
+    <div>
+      <div style="font-size:12px; color:#94a3b8;">24h Free Trials Left</div>
+      <div style="font-size:18px; font-weight:bold; color:#22c55e;"><span id="trialsCount">5</span>/5</div>
     </div>
-
-    <a href="https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-      <button class="full">💳 Buy 5 Credits ($12 / ₹549)</button>
-    </a>
-<a href="https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-  <button class="full purple">🚀 Buy 11 Credits Pro Pack ($24 / ₹1099)</button>
-</a>
-  </div>
-
-  <div class="card">
-    <h2>+ Connect a Website</h2>
-    <input type="text" id="siteName" placeholder="Website Name (e.g. https://my-store.com)">
-    <button class="full" onclick="addSite()">Generate 1-Line Guard Script</button>
-  </div>
-
-  <div class="card">
-    <h2>Protected Websites</h2>
-    <div id="sitesList">Loading...</div>
-  </div>
-
-  <div class="card">
-    <h2>⚡ Live Time-Machine Editor</h2>
-    <input type="text" id="activeGuardKey" placeholder="Select a website above to load Guard Key">
-    <textarea id="patchEditor" rows="5" placeholder="// Paste or load AI Self-Healing Patch here..."></textarea>
-    <button class="full" onclick="pushPatch()">⚡ Push Live Patch Now</button>
-    <button class="full dark" onclick="simulateCrash()">🧪 Simulate Test Crash</button>
-  </div>
-
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h2 style="margin:0;">Recorded Crash Snapshots</h2>
-      <button class="dark" style="margin:0;" onclick="loadDashboard()">Refresh</button>
+    <div style="text-align:right;">
+      <div style="font-size:12px; color:#94a3b8;">Paid Credits Available</div>
+      <div style="font-size:18px; font-weight:bold; color:#29b6f6;"><span id="creditsCount">0</span> Credits</div>
     </div>
-    <div id="crashList">Loading...</div>
   </div>
+  <a href="https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+    <button class="full">💳 Buy 5 Credits ($12 / ₹549)</button>
+  </a>
+  <a href="https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+    <button class="full purple">🚀 Buy 11 Credits Pro Pack ($24 / ₹1099)</button>
+  </a>
+</div>
 
-  <script>
-    const API_BASE = window.location.origin;
-    const userEmail = localStorage.getItem('toliyo_user');
-    if (!userEmail) window.location.href = '/';
-    document.getElementById('userEmailDisplay').innerText = userEmail;
+<div class="card">
+  <h2>+ Connect a Website</h2>
+  <input type="text" id="siteName" placeholder="Website Name (e.g. https://my-store.com)">
+  <button class="full" onclick="addSite()">Generate 1-Line Guard Script</button>
+</div>
 
-    function logout() {
-      localStorage.removeItem('toliyo_user');
-      window.location.href = '/';
-    }
+<div class="card">
+  <h2>Protected Websites</h2>
+  <div id="sitesList">Loading...</div>
+</div>
 
-    async function loadDashboard() {
-      const res = await fetch(`${API_BASE}/api/dashboard-data?email=${encodeURIComponent(userEmail)}`);
-      const data = await res.json();
+<div class="card">
+  <h2>⚡ Live Time-Machine Editor</h2>
+  <input type="text" id="activeGuardKey" placeholder="Select a website above to load Guard Key">
+  <textarea id="patchEditor" rows="5" placeholder="// Paste or load AI Self-Healing Patch here..."></textarea>
+  <button class="full" onclick="pushPatch()">⚡ Push Live Patch Now</button>
+  <button class="full dark" onclick="simulateCrash()">🧪 Simulate Test Crash</button>
+</div>
 
-      document.getElementById('trialsCount').innerText = data.user.free_trials ?? 5;
-      document.getElementById('creditsCount').innerText = data.user.credits ?? 0;
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h2 style="margin:0;">Recorded Crash Snapshots</h2>
+    <button class="dark" style="margin:0;" onclick="loadDashboard()">Refresh</button>
+  </div>
+  <div id="crashList">Loading...</div>
+</div>
 
-      const sitesDiv = document.getElementById('sitesList');
-      sitesDiv.innerHTML = data.sites.map(s => {
-        const scriptTag = `<script src="https://onrender.com{s.guard_key}"><\/script>`;
-        return `
-          <div style="border-top:1px solid #1e293b; padding-top:12px; margin-top:12px;">
-            <strong style="font-size:16px; color:#fff;">${s.site_name}</strong>
-            <pre id="code_${s.id}">${scriptTag.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
-            <button onclick="selectSite('${s.guard_key}')">Open Time-Machine</button>
-            <button class="dark" onclick="copyScript('${s.guard_key}')">Copy Script</button>
-            <button class="red" onclick="removeSite(${s.id})">Remove</button>
-          </div>
-        `;
-      }).join('') || '<p style="color:#94a3b8;">No websites connected yet.</p>';
+<script>
+const API_BASE = window.location.origin;
+const userEmail = localStorage.getItem('toliyo_user');
+if (!userEmail) window.location.href = '/';
+document.getElementById('userEmailDisplay').innerText = userEmail;
 
-      if (data.sites.length > 0 && !document.getElementById('activeGuardKey').value) {
-        document.getElementById('activeGuardKey').value = data.sites[0].guard_key;
-      }
+function logout() { localStorage.removeItem('toliyo_user'); window.location.href = '/'; }
 
-      const crashDiv = document.getElementById('crashList');
-      crashDiv.innerHTML = data.crashes.map(c => `
-        <div style="border-top:1px solid #1e293b; padding-top:12px; margin-top:12px;">
-          <span class="badge-red">${c.error_type}</span>
-          <span class="badge-green">${c.status}</span>
-          <p style="color:#fca5a5; margin:8px 0 4px 0; font-size:14px;">${c.message}</p>
-          <small style="color:#94a3b8;">URL: ${c.page_url}</small><br>
-          <button class="purple" onclick="generateFix(${c.id})">🤖 Generate AI Self-Heal Fix</button>
-          ${c.ai_patch ? `
-            <pre class="ai-box">${c.ai_patch}</pre>
-            <button class="dark" onclick="loadToEditor(\`${encodeURIComponent(c.ai_patch)}\`)">Load Fix to Editor</button>
-          ` : ''}
-        </div>
-      `).join('') || '<p style="color:#94a3b8;">No crashes recorded yet.</p>';
-    }
+async function loadDashboard() {
+  const res = await fetch(`${API_BASE}/api/dashboard-data?email=${encodeURIComponent(userEmail)}`);
+  const data = await res.json();
+  document.getElementById('trialsCount').innerText = data.user.free_trials ?? 5;
+  document.getElementById('creditsCount').innerText = data.user.credits ?? 0;
 
-    async function addSite() {
-      const site_name = document.getElementById('siteName').value.trim();
-      if (!site_name) return alert('Enter website name');
-      await fetch(`${API_BASE}/api/sites`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ site_name, user_email: userEmail })
-      });
-      document.getElementById('siteName').value = '';
-      loadDashboard();
-    }
+  const sitesDiv = document.getElementById('sitesList');
+  sitesDiv.innerHTML = data.sites.map(s => {
+    const scriptTag = `<script src="${API_BASE}/guard.js?key=${s.guard_key}"><\/script>`;
+    return `
+      <div style="border-top:1px solid #1e293b; padding-top:12px; margin-top:12px;">
+        <strong style="font-size:16px; color:#fff;">${s.site_name}</strong>
+        <pre id="code_${s.id}">${scriptTag.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+        <button onclick="selectSite('${s.guard_key}')">Open Time-Machine</button>
+        <button class="dark" onclick="copyScript('${s.guard_key}')">Copy Script</button>
+        <button class="red" onclick="removeSite(${s.id})">🗑️ Delete Website</button>
+      </div>
+    `;
+  }).join('') || '<p style="color:#94a3b8;">No websites connected yet.</p>';
 
-    async function removeSite(id) {
-      if (!confirm('Are you sure you want to remove this website?')) return;
-      await fetch(`${API_BASE}/api/sites/${id}`, { method: 'DELETE' });
-      loadDashboard();
-    }
+  if (data.sites.length > 0 && !document.getElementById('activeGuardKey').value) {
+    document.getElementById('activeGuardKey').value = data.sites[0].guard_key;
+  }
 
-    function copyScript(key) {
-      const tag = `<script src="https://onrender.com{key}"><\/script>`;
-      navigator.clipboard.writeText(tag);
-      alert('✅ 1-Line Guard Script Copied!');
-    }
+  const crashDiv = document.getElementById('crashList');
+  crashDiv.innerHTML = data.crashes.map(c => `
+    <div style="border-top:1px solid #1e293b; padding-top:12px; margin-top:12px;">
+      <span class="badge-red">${c.error_type}</span>
+      <span class="badge-green">${c.status}</span>
+      <p style="color:#fca5a5; margin:8px 0 4px 0; font-size:14px;">${c.message}</p>
+      <small style="color:#94a3b8;">URL: ${c.page_url}</small><br>
+      <button class="purple" onclick="generateFix(${c.id})">🤖 Generate AI Self-Heal Fix</button>
+      ${c.ai_patch ? `
+        <pre class="ai-box">${c.ai_patch}</pre>
+        <button class="dark" onclick="loadToEditor(\`${encodeURIComponent(c.ai_patch)}\`)">Load Fix to Editor</button>
+      ` : ''}
+      <button class="red" onclick="deleteCrash(${c.id})">🗑️ Delete Crash</button>
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No crashes recorded yet.</p>';
+}
 
-    function selectSite(key) {
-      document.getElementById('activeGuardKey').value = key;
-      document.getElementById('patchEditor').focus();
-    }
+async function addSite() {
+  const site_name = document.getElementById('siteName').value.trim();
+  if (!site_name) return alert('Enter website name');
+  await fetch(`${API_BASE}/api/sites`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ site_name, user_email: userEmail }) });
+  document.getElementById('siteName').value = '';
+  loadDashboard();
+}
 
-    async function generateFix(id) {
-      await fetch(`${API_BASE}/api/generate-fix/${id}`, { method: 'POST' });
-      loadDashboard();
-    }
+async function removeSite(id) {
+  if (!confirm('Are you sure you want to DELETE this website?')) return;
+  await fetch(`${API_BASE}/api/sites/${id}`, { method: 'DELETE' });
+  loadDashboard();
+}
 
-    function loadToEditor(encodedPatch) {
-      document.getElementById('patchEditor').value = decodeURIComponent(encodedPatch);
-    }
+async function deleteCrash(id) {
+  if (!confirm('Are you sure you want to DELETE this crash?')) return;
+  await fetch(`${API_BASE}/api/crashes/${id}`, { method: 'DELETE' });
+  loadDashboard();
+}
 
-    async function pushPatch() {
-      const guard_key = document.getElementById('activeGuardKey').value.trim();
-      const patch_code = document.getElementById('patchEditor').value;
-      if (!guard_key) return alert('Select a website Guard Key first!');
-      await fetch(`${API_BASE}/api/push-patch`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guard_key, patch_code })
-      });
-      alert('⚡ Live Patch Pushed to Website!');
-    }
+function copyScript(key) {
+  const tag = `<script src="${API_BASE}/guard.js?key=${key}"><\/script>`;
+  navigator.clipboard.writeText(tag);
+  alert('✅ 1-Line Guard Script Copied!');
+}
 
-    async function simulateCrash() {
-      const guard_key = document.getElementById('activeGuardKey').value.trim();
-      if (!guard_key) return alert('Add and select a website first!');
-      await fetch(`${API_BASE}/api/ingest`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          guard_key,
-          error_type: 'CHECKOUT_API_TIMEOUT',
-          message: 'TypeError: Cannot read properties of undefined (reading totalPrice)',
-          page_url: 'https://example-store.com'
-        })
-      });
-      loadDashboard();
-    }
+function selectSite(key) {
+  document.getElementById('activeGuardKey').value = key;
+  document.getElementById('patchEditor').focus();
+}
 
-    loadDashboard();
-  </script>
+async function generateFix(id) {
+  await fetch(`${API_BASE}/api/generate-fix/${id}`, { method: 'POST' });
+  loadDashboard();
+}
+
+function loadToEditor(encodedPatch) {
+  document.getElementById('patchEditor').value = decodeURIComponent(encodedPatch);
+}
+
+async function pushPatch() {
+  const guard_key = document.getElementById('activeGuardKey').value.trim();
+  const patch_code = document.getElementById('patchEditor').value;
+  if (!guard_key) return alert('Select a website Guard Key first!');
+  await fetch(`${API_BASE}/api/push-patch`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guard_key, patch_code }) });
+  alert('⚡ Live Patch Pushed to Website!');
+}
+
+async function simulateCrash() {
+  const guard_key = document.getElementById('activeGuardKey').value.trim();
+  if (!guard_key) return alert('Add and select a website first!');
+  await fetch(`${API_BASE}/api/ingest`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guard_key, error_type: 'CHECKOUT_API_TIMEOUT', message: 'TypeError: Cannot read properties of undefined (reading totalPrice)', page_url: 'https://example-store.com' }) });
+  loadDashboard();
+}
+
+loadDashboard();
+</script>
 </body>
 </html>
-
