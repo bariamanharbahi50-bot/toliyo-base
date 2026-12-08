@@ -41,10 +41,10 @@
       <div style="font-size:18px; font-weight:bold; color:#29b6f6;"><span id="creditsCount">0</span> Credits</div>
     </div>
   </div>
-  <a href="https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+  <a href="https://dodopayments.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
     <button class="full">💳 Buy 5 Credits ($12 / ₹549)</button>
   </a>
-  <a href="https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+  <a href="https://dodopayments.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
     <button class="full purple">🚀 Buy 11 Credits Pro Pack ($24 / ₹1099)</button>
   </a>
 </div>
@@ -114,6 +114,7 @@ async function loadDashboard() {
       <span class="badge-red">${c.error_type}</span>
       <span class="badge-green">${c.status}</span>
       <p style="color:#fca5a5; margin:8px 0 4px 0; font-size:14px;">${c.message}</p>
+      <div style="color:#38bdf8; font-size:13px; font-weight:bold; margin-bottom:4px;">📍 Location: ${c.error_location || 'Inline Script'}</div>
       <small style="color:#94a3b8;">URL: ${c.page_url}</small><br>
       <button class="purple" onclick="generateFix(${c.id})">🤖 Generate AI Self-Heal Fix</button>
       ${c.ai_patch ? `
@@ -176,7 +177,7 @@ async function pushPatch() {
 async function simulateCrash() {
   const guard_key = document.getElementById('activeGuardKey').value.trim();
   if (!guard_key) return alert('Add and select a website first!');
-  await fetch(`${API_BASE}/api/ingest`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guard_key, error_type: 'CHECKOUT_API_TIMEOUT', message: 'TypeError: Cannot read properties of undefined (reading totalPrice)', page_url: 'https://example-store.com' }) });
+  await fetch(`${API_BASE}/api/ingest`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guard_key, error_type: 'CHECKOUT_API_TIMEOUT', message: 'TypeError: Cannot read properties of undefined (reading totalPrice)', page_url: 'https://example-store.com', snapshot: { file: 'checkout.js', line: 42 } }) });
   loadDashboard();
 }
 
@@ -184,3 +185,4 @@ loadDashboard();
 </script>
 </body>
 </html>
+
