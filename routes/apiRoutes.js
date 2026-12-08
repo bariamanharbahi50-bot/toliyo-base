@@ -3,16 +3,34 @@ const crypto = require('crypto');
 const router = express.Router();
 const { pool } = require('../config/db');
 
+// Helper: 24 घंटे पूरे होने पर Free Trials को वापस 5 पर रीसेट करें
+async function checkAndResetTrials(email) {
+  try {
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_trial_reset TIMESTAMP DEFAULT NOW()`);
+    const res = await pool.query(
+      `UPDATE users 
+       SET free_trials = 5, last_trial_reset = NOW() 
+       WHERE email = $1 AND (last_trial_reset IS NULL OR last_trial_reset <= NOW() - INTERVAL '24 hours')
+       RETURNING *`,
+      [email]
+    );
+    return res.rows[0];
+  } catch (e) {
+    console.error('Trial reset check error:', e.message);
+  }
+}
+
 // 1. User Sign Up
 router.post('/signup', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
   try {
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_trial_reset TIMESTAMP DEFAULT NOW()`);
     const existing = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
     if (existing.rows.length > 0) return res.status(400).json({ error: 'Account already exists. Please Login.' });
 
     const newUser = await pool.query(
-      'INSERT INTO users (email, password, credits, free_trials) VALUES ($1, $2, 0, 5) RETURNING id, email, credits, free_trials',
+      'INSERT INTO users (email, password, credits, free_trials, last_trial_reset) VALUES ($1, $2, 0, 5, NOW()) RETURNING id, email, credits, free_trials',
       [email, password]
     );
     res.json({ success: true, user: newUser.rows[0] });
@@ -26,6 +44,7 @@ router.post('/login', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
   try {
+    await checkAndResetTrials(email);
     const result = await pool.query('SELECT id, email, credits, free_trials FROM users WHERE email = $1 AND password = $2', [email, password]);
     if (result.rows.length === 0) return res.status(401).json({ error: 'Invalid email or password' });
 
@@ -40,6 +59,7 @@ router.get('/dashboard-data', async (req, res) => {
   const { email } = req.query;
   if (!email) return res.status(400).json({ error: 'Email required' });
   try {
+    await checkAndResetTrials(email);
     const userRes = await pool.query('SELECT email, credits, free_trials FROM users WHERE email = $1', [email]);
     const sitesRes = await pool.query('SELECT * FROM sites WHERE user_email = $1 ORDER BY created_at DESC', [email]);
     
@@ -87,14 +107,42 @@ router.delete('/sites/:id', async (req, res) => {
   }
 });
 
-// 6. Ingest Crash from Protected Website
+// 6. Ingest Crash from Protected Website (1-1 करके Trial/Credit कम होगा)
 router.post('/ingest', async (req, res) => {
   const { guard_key, error_type, message, page_url } = req.body;
   try {
+    const siteRes = await pool.query('SELECT user_email FROM sites WHERE guard_key = $1', [guard_key]);
+    if (siteRes.rows.length === 0) return res.status(404).json({ error: 'Invalid guard key' });
+
+    const email = siteRes.rows[0].user_email;
+    await checkAndResetTrials(email);
+
+    const userRes = await pool.query('SELECT free_trials, credits FROM users WHERE email = $1', [email]);
+    const user = userRes.rows[0];
+
+    if (user.free_trials > 0) {
+      await pool.query('UPDATE users SET free_trials = free_trials - 1 WHERE email = $1', [email]);
+    } else if (user.credits > 0) {
+      await pool.query('UPDATE users SET credits = credits - 1 WHERE email = $1', [email]);
+    } else {
+      return res.status(403).json({ error: 'No free trials or credits left' });
+    }
+
     await pool.query(
       'INSERT INTO crashes (guard_key, error_type, message, page_url) VALUES ($1, $2, $3, $4)',
       [guard_key, error_type, message, page_url]
     );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Delete a Crash Snapshot
+router.delete('/crashes/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.query('DELETE FROM crashes WHERE id = $1', [id]);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -153,4 +201,3 @@ router.post('/webhook/dodo', async (req, res) => {
 });
 
 module.exports = router;
-
