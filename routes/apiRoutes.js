@@ -54,12 +54,13 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// 3. Get User Dashboard Data (Credits, Sites, Crashes)
+// 3. Get User Dashboard Data
 router.get('/dashboard-data', async (req, res) => {
   const { email } = req.query;
   if (!email) return res.status(400).json({ error: 'Email required' });
   try {
     await checkAndResetTrials(email);
+    await pool.query(`ALTER TABLE crashes ADD COLUMN IF NOT EXISTS error_location TEXT`);
     const userRes = await pool.query('SELECT email, credits, free_trials FROM users WHERE email = $1', [email]);
     const sitesRes = await pool.query('SELECT * FROM sites WHERE user_email = $1 ORDER BY created_at DESC', [email]);
     
@@ -80,7 +81,7 @@ router.get('/dashboard-data', async (req, res) => {
   }
 });
 
-// 4. Connect a New Website & Generate Unique Guard Key
+// 4. Connect a New Website
 router.post('/sites', async (req, res) => {
   const { site_name, user_email } = req.body;
   if (!site_name || !user_email) return res.status(400).json({ error: 'Site name and email required' });
@@ -107,10 +108,11 @@ router.delete('/sites/:id', async (req, res) => {
   }
 });
 
-// 6. Ingest Crash from Protected Website (1-1 करके Trial/Credit कम होगा)
+// 6. Ingest Crash (फ़ाइल और लाइन नंबर के साथ)
 router.post('/ingest', async (req, res) => {
-  const { guard_key, error_type, message, page_url } = req.body;
+  const { guard_key, error_type, message, page_url, snapshot } = req.body;
   try {
+    await pool.query(`ALTER TABLE crashes ADD COLUMN IF NOT EXISTS error_location TEXT`);
     const siteRes = await pool.query('SELECT user_email FROM sites WHERE guard_key = $1', [guard_key]);
     if (siteRes.rows.length === 0) return res.status(404).json({ error: 'Invalid guard key' });
 
@@ -128,9 +130,13 @@ router.post('/ingest', async (req, res) => {
       return res.status(403).json({ error: 'No free trials or credits left' });
     }
 
+    const fileLoc = snapshot?.file ? snapshot.file.split('/').pop() : 'inline-script / index';
+    const lineLoc = snapshot?.line ? `Line ${snapshot.line}` : 'Unknown Line';
+    const errorLocation = `${fileLoc} (${lineLoc})`;
+
     await pool.query(
-      'INSERT INTO crashes (guard_key, error_type, message, page_url) VALUES ($1, $2, $3, $4)',
-      [guard_key, error_type, message, page_url]
+      'INSERT INTO crashes (guard_key, error_type, message, page_url, error_location) VALUES ($1, $2, $3, $4, $5)',
+      [guard_key, error_type, message, page_url, errorLocation]
     );
     res.json({ success: true });
   } catch (err) {
@@ -149,7 +155,7 @@ router.delete('/crashes/:id', async (req, res) => {
   }
 });
 
-// 7. Generate AI Self-Heal Fix
+// 7. Generate AI Self-Heal Fix + Permanent Source Fix Guide
 router.post('/generate-fix/:crashId', async (req, res) => {
   const { crashId } = req.params;
   try {
@@ -158,14 +164,22 @@ router.post('/generate-fix/:crashId', async (req, res) => {
 
     const crash = crashRes.rows[0];
     const safeSnippet = (crash.message || '').substring(0, 35).replace(/"/g, '\\"');
+    const loc = crash.error_location || 'Unknown Location';
     
-    const generatedPatch = `// TOLIYO Auto-Heal Patch for [${crash.error_type}]
+    const generatedPatch = `// 1. LIVE BROWSER HOT-PATCH (Push Live Patch दबाने पर तुरंत चलेगा)
+// Location: ${loc}
 window.addEventListener('error', function(ev) {
   if (ev.message && ev.message.indexOf("${safeSnippet}") !== -1) {
     ev.preventDefault();
-    console.warn('🛡️ TOLIYO Self-Healed prevented crash:', ev.message);
+    console.warn('🛡️ TOLIYO Self-Healed prevented crash at ${loc}:', ev.message);
   }
-});`;
+});
+
+/* 2. PERMANENT SOURCE FILE FIX (अपनी मूल फ़ाइल में यहाँ सुधार करें):
+   -> स्थान (Location): ${loc}
+   -> समस्या (Issue): ${crash.message}
+   -> समाधान (Solution): इस लाइन पर वेरिएबल को उपयोग करने से पहले null/undefined चेक (जैसे: obj?.property || 0) लगाएं।
+*/`;
 
     await pool.query("UPDATE crashes SET status = 'HEAL_READY', ai_patch = $1 WHERE id = $2", [generatedPatch, crashId]);
     res.json({ patch: generatedPatch });
@@ -185,7 +199,7 @@ router.post('/push-patch', async (req, res) => {
   }
 });
 
-// 9. Dodo Payments Webhook (5 Credits & 11 Credits Pro Pack)
+// 9. Dodo Payments Webhook
 router.post('/webhook/dodo', async (req, res) => {
   const event = req.body;
   if (event.type === 'payment.succeeded') {
@@ -201,3 +215,4 @@ router.post('/webhook/dodo', async (req, res) => {
 });
 
 module.exports = router;
+      
