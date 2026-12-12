@@ -31,7 +31,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem;">
         <div>
           <span style="font-size: 12px; color: var(--text-muted);">Account</span>
-          <h2 id="userEmailDisplay" style="margin: 0; color: #fff;">Loading...</h2>
+          <h2 id="userEmailDisplay" style="margin: 0; color: #fff;">Developer Account</h2>
         </div>
         <div style="display: flex; gap: 2rem; background: #070b14; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--border);">
           <div>
@@ -46,10 +46,10 @@
       </div>
 
       <div class="grid-2">
-        <button class="btn btn-primary" onclick="buyCredits('5-inr')">💳 Buy 5 Credits — ₹549 (India)</button>
-        <button class="btn btn-primary" onclick="buyCredits('5-usd')">💳 Buy 5 Credits — $12.00 (Global)</button>
-        <button class="btn btn-accent" onclick="buyCredits('pro-inr')">🚀 Buy 11 Credits Pro Pack — ₹1,099 (India)</button>
-        <button class="btn btn-accent" onclick="buyCredits('pro-usd')">🚀 Buy 11 Credits Pro Pack — $24.00 (Global)</button>
+        <a id="btn-5-inr" href="https://dodopayments.com" class="btn btn-primary" style="text-align:center;">💳 Buy 5 Credits — ₹549 (India)</a>
+        <a id="btn-5-usd" href="https://dodopayments.com" class="btn btn-primary" style="text-align:center;">💳 Buy 5 Credits — $12.00 (Global)</a>
+        <a id="btn-pro-inr" href="https://dodopayments.com" class="btn btn-accent" style="text-align:center;">🚀 Buy 11 Credits Pro Pack — ₹1,099 (India)</a>
+        <a id="btn-pro-usd" href="https://dodopayments.com" class="btn btn-accent" style="text-align:center;">🚀 Buy 11 Credits Pro Pack — $24.00 (Global)</a>
       </div>
     </div>
 
@@ -102,6 +102,7 @@
       <a href="/contact.html">Contact Us</a>
     </div>
   </footer>
+
   <script>
     const API_BASE = window.location.origin;
     const userEmail = localStorage.getItem('toliyo_user');
@@ -110,16 +111,11 @@
       window.location.href = '/';
     } else {
       document.getElementById('userEmailDisplay').innerText = userEmail;
-    }
-
-    function buyCredits(pack) {
-      const links = {
-        "5-inr": "https://dodopayments.com",
-        "5-usd": "https://dodopayments.com",
-        "pro-inr": "https://dodopayments.com",
-        "pro-usd": "https://dodopayments.com"
-      };
-      window.location.href = links[pack] + "&email=" + encodeURIComponent(userEmail);
+      const emailParam = '&email=' + encodeURIComponent(userEmail);
+      document.getElementById('btn-5-inr').href += emailParam;
+      document.getElementById('btn-5-usd').href += emailParam;
+      document.getElementById('btn-pro-inr').href += emailParam;
+      document.getElementById('btn-pro-usd').href += emailParam;
     }
 
     function logout() {
@@ -179,86 +175,4 @@
       }
     }
 
-    function selectSite(key) {
-      document.getElementById('activeGuardKey').value = key;
-      alert('Guard Key loaded into Live Time-Machine Editor!');
-    }
-
-    function usePatch(id) {
-      const code = document.getElementById('patch-text-' + id).innerText;
-      document.getElementById('patchEditor').value = code;
-      window.scrollTo({ top: document.getElementById('patchEditor').offsetTop - 100, behavior: 'smooth' });
-    }
-
-    async function addSite() {
-      const site_name = document.getElementById('siteName').value.trim();
-      if (!site_name) return alert('Please enter a website URL');
-      const res = await fetch(API_BASE + '/api/sites', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ site_name: site_name, user_email: userEmail })
-      });
-      if (res.ok) {
-        document.getElementById('siteName').value = '';
-        loadDashboard();
-      }
-    }
-
-    async function deleteSite(id) {
-      if (!confirm('Delete this website?')) return;
-      await fetch(API_BASE + '/api/sites/' + id, { method: 'DELETE' });
-      loadDashboard();
-    }
-
-    async function generateFix(crashId) {
-      const res = await fetch(API_BASE + '/api/generate-fix/' + crashId, { method: 'POST' });
-      if (res.ok) loadDashboard();
-    }
-
-    async function deleteCrash(id) {
-      await fetch(API_BASE + '/api/crashes/' + id, { method: 'DELETE' });
-      loadDashboard();
-    }
-
-    async function pushPatch() {
-      const guard_key = document.getElementById('activeGuardKey').value.trim();
-      const patch_code = document.getElementById('patchEditor').value.trim();
-      if (!guard_key || !patch_code) return alert('Select a Guard Key and enter patch code first.');
-      const res = await fetch(API_BASE + '/api/push-patch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guard_key: guard_key, patch_code: patch_code })
-      });
-      if (res.ok) alert('⚡ Live Patch Pushed Successfully!');
-    }
-
-    async function simulateCrash() {
-      const guard_key = document.getElementById('activeGuardKey').value.trim();
-      if (!guard_key) return alert('Please select a website Guard Key first.');
-      const res = await fetch(API_BASE + '/api/ingest', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          guard_key: guard_key,
-          error_type: 'TypeError',
-          message: 'Cannot read properties of undefined (reading "checkout")',
-          page_url: window.location.origin + '/checkout',
-          snapshot: { file: 'app.js', line: 42 }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) alert(data.error || 'Failed to simulate crash');
-      loadDashboard();
-    }
-
-    async function deleteAccount() {
-      if (!confirm('Are you sure? This will permanently delete your account and all data!')) return;
-      await fetch(API_BASE + '/api/account?email=' + encodeURIComponent(userEmail), { method: 'DELETE' });
-      logout();
-    }
-
-    loadDashboard();
-  </script>
-</body>
-</html>
-
+    
