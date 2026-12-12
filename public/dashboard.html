@@ -41,12 +41,10 @@
       <div style="font-size:18px; font-weight:bold; color:#29b6f6;"><span id="creditsCount">0</span> Credits</div>
     </div>
   </div>
-  <a href="https://dodopayments.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-    <button class="full">💳 Buy 5 Credits ($12 / ₹549)</button>
-  </a>
-  <a href="https://dodopayments.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-    <button class="full purple">🚀 Buy 11 Credits Pro Pack ($24 / ₹1099)</button>
-  </a>
+  <button class="full" onclick="buyCredits('5-inr')">💳 Buy 5 Credits - ₹549</button>
+  <button class="full" onclick="buyCredits('5-usd')">💳 Buy 5 Credits - $12</button>
+  <button class="full purple" onclick="buyCredits('pro-inr')">🚀 Buy 11 Credits Pro Pack - ₹1099</button>
+  <button class="full purple" onclick="buyCredits('pro-usd')">🚀 Buy 11 Credits Pro Pack - $24</button>
 </div>
 
 <div class="card">
@@ -82,107 +80,19 @@ const userEmail = localStorage.getItem('toliyo_user');
 if (!userEmail) window.location.href = '/';
 document.getElementById('userEmailDisplay').innerText = userEmail;
 
+function buyCredits(pack){
+  const links = {
+    "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1",
+    "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
+    "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
+    "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1"
+  };
+  window.location.href = links[pack];
+}
+
 function logout() { localStorage.removeItem('toliyo_user'); window.location.href = '/'; }
 
 async function loadDashboard() {
   const res = await fetch(`${API_BASE}/api/dashboard-data?email=${encodeURIComponent(userEmail)}`);
   const data = await res.json();
-  document.getElementById('trialsCount').innerText = data.user.free_trials ?? 5;
-  document.getElementById('creditsCount').innerText = data.user.credits ?? 0;
-
-  const sitesDiv = document.getElementById('sitesList');
-  sitesDiv.innerHTML = data.sites.map(s => {
-    const scriptTag = `<script src="${API_BASE}/guard.js?key=${s.guard_key}"><\/script>`;
-    return `
-      <div style="border-top:1px solid #1e293b; padding-top:12px; margin-top:12px;">
-        <strong style="font-size:16px; color:#fff;">${s.site_name}</strong>
-        <pre id="code_${s.id}">${scriptTag.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
-        <button onclick="selectSite('${s.guard_key}')">Open Time-Machine</button>
-        <button class="dark" onclick="copyScript('${s.guard_key}')">Copy Script</button>
-        <button class="red" onclick="removeSite(${s.id})">🗑️ Delete Website</button>
-      </div>
-    `;
-  }).join('') || '<p style="color:#94a3b8;">No websites connected yet.</p>';
-
-  if (data.sites.length > 0 && !document.getElementById('activeGuardKey').value) {
-    document.getElementById('activeGuardKey').value = data.sites[0].guard_key;
-  }
-
-  const crashDiv = document.getElementById('crashList');
-  crashDiv.innerHTML = data.crashes.map(c => `
-    <div style="border-top:1px solid #1e293b; padding-top:12px; margin-top:12px;">
-      <span class="badge-red">${c.error_type}</span>
-      <span class="badge-green">${c.status}</span>
-      <p style="color:#fca5a5; margin:8px 0 4px 0; font-size:14px;">${c.message}</p>
-      <div style="color:#38bdf8; font-size:13px; font-weight:bold; margin-bottom:4px;">📍 Location: ${c.error_location || 'Inline Script'}</div>
-      <small style="color:#94a3b8;">URL: ${c.page_url}</small><br>
-      <button class="purple" onclick="generateFix(${c.id})">🤖 Generate AI Self-Heal Fix</button>
-      ${c.ai_patch ? `
-        <pre class="ai-box">${c.ai_patch}</pre>
-        <button class="dark" onclick="loadToEditor(\`${encodeURIComponent(c.ai_patch)}\`)">Load Fix to Editor</button>
-      ` : ''}
-      <button class="red" onclick="deleteCrash(${c.id})">🗑️ Delete Crash</button>
-    </div>
-  `).join('') || '<p style="color:#94a3b8;">No crashes recorded yet.</p>';
-}
-
-async function addSite() {
-  const site_name = document.getElementById('siteName').value.trim();
-  if (!site_name) return alert('Enter website name');
-  await fetch(`${API_BASE}/api/sites`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ site_name, user_email: userEmail }) });
-  document.getElementById('siteName').value = '';
-  loadDashboard();
-}
-
-async function removeSite(id) {
-  if (!confirm('Are you sure you want to DELETE this website?')) return;
-  await fetch(`${API_BASE}/api/sites/${id}`, { method: 'DELETE' });
-  loadDashboard();
-}
-
-async function deleteCrash(id) {
-  if (!confirm('Are you sure you want to DELETE this crash?')) return;
-  await fetch(`${API_BASE}/api/crashes/${id}`, { method: 'DELETE' });
-  loadDashboard();
-}
-
-function copyScript(key) {
-  const tag = `<script src="${API_BASE}/guard.js?key=${key}"><\/script>`;
-  navigator.clipboard.writeText(tag);
-  alert('✅ 1-Line Guard Script Copied!');
-}
-
-function selectSite(key) {
-  document.getElementById('activeGuardKey').value = key;
-  document.getElementById('patchEditor').focus();
-}
-
-async function generateFix(id) {
-  await fetch(`${API_BASE}/api/generate-fix/${id}`, { method: 'POST' });
-  loadDashboard();
-}
-
-function loadToEditor(encodedPatch) {
-  document.getElementById('patchEditor').value = decodeURIComponent(encodedPatch);
-}
-
-async function pushPatch() {
-  const guard_key = document.getElementById('activeGuardKey').value.trim();
-  const patch_code = document.getElementById('patchEditor').value;
-  if (!guard_key) return alert('Select a website Guard Key first!');
-  await fetch(`${API_BASE}/api/push-patch`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guard_key, patch_code }) });
-  alert('⚡ Live Patch Pushed to Website!');
-}
-
-async function simulateCrash() {
-  const guard_key = document.getElementById('activeGuardKey').value.trim();
-  if (!guard_key) return alert('Add and select a website first!');
-  await fetch(`${API_BASE}/api/ingest`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guard_key, error_type: 'CHECKOUT_API_TIMEOUT', message: 'TypeError: Cannot read properties of undefined (reading totalPrice)', page_url: 'https://example-store.com', snapshot: { file: 'checkout.js', line: 42 } }) });
-  loadDashboard();
-}
-
-loadDashboard();
-</script>
-</body>
-</html>
-
+  document
