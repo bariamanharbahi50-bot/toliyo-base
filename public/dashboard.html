@@ -8,7 +8,7 @@
 </head>
 <body>
 
-<nav class="navbar">
+<nav class="navbar" style="position:static;">
   <a href="/" class="logo">🛡️ TOLIYO GUARD</a>
   <div class="nav-links">
     <a href="/">Home</a>
@@ -35,9 +35,9 @@
 
     <div class="grid-2">
       <button class="btn btn-primary" onclick="payNow('pdt_0NtXw1JMv6RWaC0wfKOoH')">💳 Buy 5 Credits — ₹549 (India)</button>
-      <button class="btn btn-primary" onclick="payNow('pdt_0NttYq5FU1CHyTaBhf53Y')">💳 Buy 5 Credits — $12.00 (Global)</button>
+      <button class="btn btn-primary" onclick="payNow('pdt_0NttYq5FU1CHyTaBhf53Y')">💳 Buy 5 Credits — $12 (Global/EUR)</button>
       <button class="btn btn-accent" onclick="payNow('pdt_0NtPA2giWzZVKOnzC0bjc')">🚀 Buy 11 Credits Pro — ₹1,099 (India)</button>
-      <button class="btn btn-accent" onclick="payNow('pdt_0NttkbnDVvgZpwGsvSlTG')">🚀 Buy 11 Credits Pro — $24.00 (Global)</button>
+      <button class="btn btn-accent" onclick="payNow('pdt_0NttkbnDVvgZpwGsvSlTG')">🚀 Buy 11 Credits Pro — $24 (Global/EUR)</button>
     </div>
   </div>
 
@@ -102,6 +102,13 @@ function logout() {
   window.location.href = '/';
 }
 
+function movePatchToEditor(id) {
+  const text = document.getElementById('ai-code-' + id).innerText;
+  const editor = document.getElementById('patchEditor');
+  editor.value = text;
+  editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 async function loadDashboard() {
   if (!userEmail) return;
   try {
@@ -130,7 +137,8 @@ async function loadDashboard() {
         '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#ef4444;">' + c.message + '</strong>' +
         '<div><button class="btn btn-accent" style="padding:4px 8px;font-size:12px;" onclick="generateFix(' + c.id + ')">AI Heal</button> ' +
         '<button class="btn btn-danger" onclick="deleteCrash(' + c.id + ')">Delete</button></div></div>' +
-        (c.ai_patch ? '<pre style="font-size:12px;color:#22c55e;white-space:pre-wrap;margin-top:6px;">' + c.ai_patch + '</pre>' : '') + '</div>'
+        (c.ai_patch ? '<pre id="ai-code-' + c.id + '" style="font-size:12px;color:#22c55e;white-space:pre-wrap;margin-top:6px;">' + c.ai_patch + '</pre>' +
+        '<button class="btn btn-primary" style="margin-top:8px;width:100%;font-size:13px;" onclick="movePatchToEditor(' + c.id + ')">⬆️ Load into Live Editor</button>' : '') + '</div>'
       ).join('');
     } else {
       cDiv.innerHTML = 'No crashes captured yet.';
@@ -157,7 +165,7 @@ async function pushPatch() {
   const patch_code = document.getElementById('patchEditor').value.trim();
   if (!guard_key || !patch_code) return alert('Select key and enter patch');
   await fetch(API_BASE + '/api/push-patch', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ guard_key, patch_code }) });
-  alert('Patch Pushed!');
+  alert('⚡ Patch Pushed Live!');
 }
 
 async function simulateCrash() {
