@@ -85,7 +85,11 @@
         <li><strong>International (USD):</strong> $24.00 for 11 Error Credits (Pro Pack)</li>
       </ul>
 
-      <a href="#authSection" class="btn btn-block">Start Free Trial Now</a>
+      <button class="btn btn-block" onclick="buyCredits('5-inr')">💳 Buy 5 Credits - ₹549</button>
+      <button class="btn btn-block" onclick="buyCredits('5-usd')">💳 Buy 5 Credits - $12</button>
+      <button class="btn btn-block" onclick="buyCredits('pro-inr')">🚀 Buy 11 Credits Pro Pack - ₹1099</button>
+      <button class="btn btn-block" onclick="buyCredits('pro-usd')">🚀 Buy 11 Credits Pro Pack - $24</button>
+      <a href="#authSection" class="btn btn-block btn-outline">Start Free Trial Now</a>
     </div>
 
     <footer>
@@ -102,6 +106,16 @@
   <script>
     if (localStorage.getItem('toliyo_user')) {
       window.location.href = '/dashboard';
+    }
+
+    function buyCredits(pack){
+      const links = {
+        "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1",
+        "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
+        "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
+        "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1"
+      };
+      window.location.href = links[pack];
     }
 
     let authMode = 'signup';
