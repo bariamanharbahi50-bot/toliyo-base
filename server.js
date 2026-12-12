@@ -10,7 +10,6 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 initDB();
 
-// 1-Line Guard Script Endpoint
 app.get('/guard.js', async (req, res) => {
   res.setHeader('Content-Type', 'application/javascript');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -22,10 +21,7 @@ app.get('/guard.js', async (req, res) => {
       if (site.rows.length > 0) livePatch = site.rows[0].live_patch_code || '';
     }
   } catch (e) { console.error("Patch fetch error:", e.message); }
-
-  // FIX: SERVER अब अपने आप सही पता पकड़ेगा, गलत onrender.com पर नहीं जाएगा
   const SERVER = req.protocol + '://' + req.get('host');
-
   res.send(`
 (function() {
   const GUARD_KEY = "${key}";
@@ -52,17 +48,5 @@ app.get('/dashboard', (req, res) => {
 
 app.use('/api', apiRoutes);
 
-// DODO WEBHOOK - Payment hote hi Credit auto-add hoga
-app.post('/api/dodo-webhook', async (req, res) => {
-  try {
-    const data = req.body;
-    const email = data.customer_email || data.customer?.email || data.payload?.customer?.email || data.payload?.customer_email;
-    const productId = data.product_id || data.payload?.product_id || data.product?.product_id || data.payload?.product?.product_id;
-    const status = data.status || data.payload?.status;
-
-    if (status && status !== 'succeeded' && status !== 'paid' && status !== 'completed' && status !== 'payment.succeeded') {
-      return res.json({ ok: true, msg: 'Not paid yet' });
-    }
-
-    let creditsToAdd = 0;
-    if (productId === 'pdt_0NtXw1JMv
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`🛡️ TOLIYO GUARD Server running on port ${PORT}`));
