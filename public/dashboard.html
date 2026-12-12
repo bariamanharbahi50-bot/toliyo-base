@@ -14,7 +14,7 @@
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
+  <!-- Top Navigation -->
   <nav class="navbar">
     <a href="/index.html" class="logo">🛡️ TOLIYO GUARD</a>
     <div class="nav-links">
@@ -28,11 +28,11 @@
   </nav>
 
   <div class="container">
-    <!-- Account & Credits Card -->
+    <!-- Account & Credits -->
     <div class="card" style="margin-bottom: 1.5rem;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem;">
         <div>
-          <span style="font-size: 12px; color: var(--text-muted);">Logged in as</span>
+          <span style="font-size: 12px; color: var(--text-muted);">Account</span>
           <h2 id="userEmailDisplay" style="margin: 0; color: #fff;">Loading...</h2>
         </div>
         <div style="display: flex; gap: 2rem; background: #070b14; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--border);">
@@ -47,7 +47,7 @@
         </div>
       </div>
 
-      <!-- Direct Dodo Payments Checkout Buttons -->
+      <!-- Dodo Payments Buttons -->
       <div class="grid-2">
         <button class="btn btn-primary" onclick="buyCredits('5-inr')">💳 Buy 5 Credits — ₹549 (India)</button>
         <button class="btn btn-primary" onclick="buyCredits('5-usd')">💳 Buy 5 Credits — $12.00 (Global)</button>
@@ -56,19 +56,19 @@
       </div>
     </div>
 
-    <!-- Connect Website Card -->
+    <!-- Connect Website -->
     <div class="card" style="margin-bottom: 1.5rem;">
       <h2 style="margin-bottom: 1rem;">+ Connect a Website</h2>
       <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input type="text" id="siteName" placeholder="Website URL (e.g. https://my-store.com)" style="flex: 1; margin-bottom: 0;">
+        <input type="text" id="siteName" placeholder="Website Name (e.g. https://my-store.com)" style="flex: 1; margin-bottom: 0;">
         <button class="btn btn-primary" onclick="addSite()">Generate 1-Line Guard Script</button>
       </div>
     </div>
 
-    <!-- Protected Websites List (With Select & Delete Button) -->
+    <!-- Protected Websites -->
     <div class="card" style="margin-bottom: 1.5rem;">
       <h2 style="margin-bottom: 1rem;">Protected Websites</h2>
-      <div id="sitesList" style="color: var(--text-muted);">Checking connected websites...</div>
+      <div id="sitesList" style="color: var(--text-muted);">Loading websites...</div>
     </div>
 
     <!-- Live Time-Machine Editor -->
@@ -82,20 +82,20 @@
       </div>
     </div>
 
-    <!-- Recorded Crash Snapshots (With AI Patch & Individual Delete) -->
+    <!-- Recorded Crash Snapshots -->
     <div class="card" style="margin-bottom: 1.5rem;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
         <h2 style="margin: 0;">Recorded Crash Snapshots</h2>
         <button class="btn btn-outline" onclick="loadDashboard()">🔄 Refresh</button>
       </div>
-      <div id="crashList" style="color: var(--text-muted);">Checking crash logs...</div>
+      <div id="crashList" style="color: var(--text-muted);">Loading crash logs...</div>
     </div>
 
-    <!-- Danger Zone: Delete Account -->
+    <!-- Delete Account -->
     <div class="card" style="border-color: rgba(239, 68, 68, 0.4);">
-      <h3 style="color: var(--danger); margin-bottom: 0.5rem;">⚠️ Account Management</h3>
+      <h3 style="color: var(--danger); margin-bottom: 0.5rem;">⚠️ Danger Zone</h3>
       <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
-        Want to remove all your data? You can permanently delete your account and all crash records anytime.
+        Permanently delete your TOLIYO GUARD account, connected websites, and all crash snapshots.
       </p>
       <button class="btn btn-danger" onclick="deleteAccount()">Delete My Account Permanently</button>
     </div>
@@ -117,16 +117,14 @@
     if (!userEmail) window.location.href = '/index.html';
     document.getElementById('userEmailDisplay').innerText = userEmail;
 
-    // आपके असली Dodo Payments Checkout Links (Customer Email के साथ)
     function buyCredits(pack) {
       const links = {
-        "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1",
-        "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
-        "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
-        "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1"
+        "5-inr": "https://dodopayments.com",
+        "5-usd": "https://dodopayments.com",
+        "pro-inr": "https://dodopayments.com",
+        "pro-usd": "https://dodopayments.com"
       };
-      const checkoutUrl = `${links[pack]}&email=${encodeURIComponent(userEmail)}`;
-      window.open(checkoutUrl, '_blank');
+      window.location.href = `${links[pack]}&email=${encodeURIComponent(userEmail)}`;
     }
 
     function logout() {
@@ -139,46 +137,54 @@
         const res = await fetch(`${API_BASE}/api/dashboard-data?email=${encodeURIComponent(userEmail)}`);
         const data = await res.json();
 
-        document.getElementById('trialsCount').innerText = data.freeTrials ?? 5;
-        document.getElementById('creditsCount').innerText = data.credits ?? 0;
+        if (data.user) {
+          document.getElementById('trialsCount').innerText = data.user.free_trials ?? 5;
+          document.getElementById('creditsCount').innerText = data.user.credits ?? 0;
+        }
 
-        // Protected Websites Render
+        // Sites List (Matched with data.sites from apiRoutes.js)
         const sitesDiv = document.getElementById('sitesList');
-        if (data.websites && data.websites.length > 0) {
-          sitesDiv.innerHTML = data.websites.map(site => `
+        if (data.sites && data.sites.length > 0) {
+          sitesDiv.innerHTML = data.sites.map(site => `
             <div style="background:#070b14; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <div>
-                  <strong style="color:#fff; font-size:15px;">${site.site_name || site.url}</strong>
+                  <strong style="color:#fff; font-size:15px;">${site.site_name}</strong>
                   <span class="badge-green">Active</span>
                 </div>
                 <div>
                   <button class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="selectSite('${site.guard_key}')">Select Key</button>
-                  <button class="btn btn-danger" onclick="deleteSite('${site.id || site.guard_key}')">Delete</button>
+                  <button class="btn btn-danger" onclick="deleteSite(${site.id})">Delete</button>
                 </div>
               </div>
               <code class="script-code">&lt;script src="${API_BASE}/guard.js" data-key="${site.guard_key}"&gt;&lt;/script&gt;</code>
             </div>
           `).join('');
         } else {
-          sitesDiv.innerHTML = '<p>No websites connected yet. Add your website URL above to generate your script.</p>';
+          sitesDiv.innerHTML = '<p>No websites connected yet. Enter a website URL above to get started.</p>';
         }
 
-        // Crash Snapshots Render
+        // Crashes List (Matched with data.crashes from apiRoutes.js)
         const crashDiv = document.getElementById('crashList');
         if (data.crashes && data.crashes.length > 0) {
           crashDiv.innerHTML = data.crashes.map(c => `
             <div style="background:#070b14; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
                 <div>
-                  <span class="badge-red">CRASH</span>
-                  <strong style="color:#fff; margin-left:6px;">${c.error_message || 'Runtime Error'}</strong>
+                  <span class="badge-red">${c.error_type || 'ERROR'}</span>
+                  <strong style="color:#fff; margin-left:6px;">${c.message}</strong>
                 </div>
-                <button class="btn btn-danger" onclick="deleteCrash('${c.id}')">Delete</button>
+                <div>
+                  <button class="btn btn-accent" style="padding:4px 10px; font-size:12px;" onclick="generateFix(${c.id})">🤖 AI Self-Heal</button>
+                  <button class="btn btn-danger" onclick="deleteCrash(${c.id})">Delete</button>
+                </div>
               </div>
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">URL: ${c.page_url || 'N/A'} | Time: ${new Date(c.created_at).toLocaleString()}</div>
-              ${c.ai_patch ? `<div class="ai-box"><strong>🤖 AI Self-Heal Patch:</strong><br>${c.ai_patch}<br><button class="btn btn-primary" style="margin-top:8px; padding:5px 10px; font-size:12px;" onclick="loadPatchToEditor(\`${c.ai_patch.replace(/`/g, '\\`')}\`)">Load into Editor ↑</button></div>` : ''}
-            </div>
-          `).join('');
-        } else {
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+                Location: <strong>${c.error_location || 'Unknown'}</strong> | Page: ${c.page_url || 'N/A'}
+              </div>
+              ${c.ai_patch ? `
+                <div class="ai-box" id="patch-text-${c.id}">${c.ai_patch}</div>
+                <button class="btn btn-primary" style="margin-top:8px; padding:5px 10px; font-size:12px;" onclick="usePatch(${c.id})">Load Patch to Editor ↑</button>
+              ` : ''}
+  </div>
     
