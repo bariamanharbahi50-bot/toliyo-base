@@ -46,10 +46,10 @@
       </div>
 
       <div class="grid-2">
-        <a id="btn-5-inr" href="https://dodopayments.com" class="btn btn-primary" style="text-align:center;">💳 Buy 5 Credits — ₹549 (India)</a>
-        <a id="btn-5-usd" href="https://dodopayments.com" class="btn btn-primary" style="text-align:center;">💳 Buy 5 Credits — $12.00 (Global)</a>
-        <a id="btn-pro-inr" href="https://dodopayments.com" class="btn btn-accent" style="text-align:center;">🚀 Buy 11 Credits Pro Pack — ₹1,099 (India)</a>
-        <a id="btn-pro-usd" href="https://dodopayments.com" class="btn btn-accent" style="text-align:center;">🚀 Buy 11 Credits Pro Pack — $24.00 (Global)</a>
+        <button class="btn btn-primary" onclick="openDodo('pdt_0NtXw1JMv6RWaC0wfKOoH')">💳 Buy 5 Credits — ₹549 (India)</button>
+        <button class="btn btn-primary" onclick="openDodo('pdt_0NttYq5FU1CHyTaBhf53Y')">💳 Buy 5 Credits — $12.00 (Global)</button>
+        <button class="btn btn-accent" onclick="openDodo('pdt_0NtPA2giWzZVKOnzC0bjc')">🚀 Buy 11 Credits Pro Pack — ₹1,099 (India)</button>
+        <button class="btn btn-accent" onclick="openDodo('pdt_0NttkbnDVvgZpwGsvSlTG')">🚀 Buy 11 Credits Pro Pack — $24.00 (Global)</button>
       </div>
     </div>
 
@@ -111,11 +111,12 @@
       window.location.href = '/';
     } else {
       document.getElementById('userEmailDisplay').innerText = userEmail;
-      const emailParam = '&email=' + encodeURIComponent(userEmail);
-      document.getElementById('btn-5-inr').href += emailParam;
-      document.getElementById('btn-5-usd').href += emailParam;
-      document.getElementById('btn-pro-inr').href += emailParam;
-      document.getElementById('btn-pro-usd').href += emailParam;
+    }
+
+    function openDodo(productId) {
+      const host = "dodopayments" + ".com";
+      const path = "/buy/" + productId;
+      window.location.href = "https://test.checkout." + host + path + "?quantity=1&email=" + encodeURIComponent(userEmail || '');
     }
 
     function logout() {
@@ -175,4 +176,12 @@
       }
     }
 
-    
+    function selectSite(key) {
+      document.getElementById('activeGuardKey').value = key;
+      alert('Guard Key loaded into Live Time-Machine Editor!');
+    }
+
+    function usePatch(id) {
+      const code = document.getElementById('patch-text-' + id).innerText;
+      document.getElementById('patchEditor').value = code;
+  
