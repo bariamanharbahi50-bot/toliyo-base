@@ -52,5 +52,17 @@ app.get('/dashboard', (req, res) => {
 
 app.use('/api', apiRoutes);
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🛡️ TOLIYO GUARD Server running on port ${PORT}`));
+// DODO WEBHOOK - Payment hote hi Credit auto-add hoga
+app.post('/api/dodo-webhook', async (req, res) => {
+  try {
+    const data = req.body;
+    const email = data.customer_email || data.customer?.email || data.payload?.customer?.email || data.payload?.customer_email;
+    const productId = data.product_id || data.payload?.product_id || data.product?.product_id || data.payload?.product?.product_id;
+    const status = data.status || data.payload?.status;
+
+    if (status && status !== 'succeeded' && status !== 'paid' && status !== 'completed' && status !== 'payment.succeeded') {
+      return res.json({ ok: true, msg: 'Not paid yet' });
+    }
+
+    let creditsToAdd = 0;
+    if (productId === 'pdt_0NtXw1JMv
