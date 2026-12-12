@@ -160,5 +160,22 @@ router.post('/webhook/dodo', async (req, res) => {
     res.status(200).send('OK');
   }
 });
+// 10. Delete User Account & All Associated Data
+router.delete('/account', async (req, res) => {
+  const { email } = req.query;
+  if (!email) return res.status(400).json({ error: 'Email required' });
+  try {
+    const sitesRes = await pool.query('SELECT guard_key FROM sites WHERE user_email = $1', [email]);
+    const keys = sitesRes.rows.map(s => s.guard_key);
+    if (keys.length > 0) {
+      await pool.query('DELETE FROM crashes WHERE guard_key = ANY($1)', [keys]);
+    }
+    await pool.query('DELETE FROM sites WHERE user_email = $1', [email]);
+    await pool.query('DELETE FROM users WHERE email = $1', [email]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 module.exports = router;
