@@ -102,12 +102,15 @@
       <a href="/contact.html">Contact Us</a>
     </div>
   </footer>
-
   <script>
     const API_BASE = window.location.origin;
     const userEmail = localStorage.getItem('toliyo_user');
-    if (!userEmail) window.location.href = '/';
-    document.getElementById('userEmailDisplay').innerText = userEmail;
+    
+    if (!userEmail) {
+      window.location.href = '/';
+    } else {
+      document.getElementById('userEmailDisplay').innerText = userEmail;
+    }
 
     function buyCredits(pack) {
       const links = {
@@ -125,6 +128,7 @@
     }
 
     async function loadDashboard() {
+      if (!userEmail) return;
       try {
         const res = await fetch(API_BASE + '/api/dashboard-data?email=' + encodeURIComponent(userEmail));
         const data = await res.json();
@@ -181,4 +185,80 @@
     }
 
     function usePatch(id) {
-    
+      const code = document.getElementById('patch-text-' + id).innerText;
+      document.getElementById('patchEditor').value = code;
+      window.scrollTo({ top: document.getElementById('patchEditor').offsetTop - 100, behavior: 'smooth' });
+    }
+
+    async function addSite() {
+      const site_name = document.getElementById('siteName').value.trim();
+      if (!site_name) return alert('Please enter a website URL');
+      const res = await fetch(API_BASE + '/api/sites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ site_name: site_name, user_email: userEmail })
+      });
+      if (res.ok) {
+        document.getElementById('siteName').value = '';
+        loadDashboard();
+      }
+    }
+
+    async function deleteSite(id) {
+      if (!confirm('Delete this website?')) return;
+      await fetch(API_BASE + '/api/sites/' + id, { method: 'DELETE' });
+      loadDashboard();
+    }
+
+    async function generateFix(crashId) {
+      const res = await fetch(API_BASE + '/api/generate-fix/' + crashId, { method: 'POST' });
+      if (res.ok) loadDashboard();
+    }
+
+    async function deleteCrash(id) {
+      await fetch(API_BASE + '/api/crashes/' + id, { method: 'DELETE' });
+      loadDashboard();
+    }
+
+    async function pushPatch() {
+      const guard_key = document.getElementById('activeGuardKey').value.trim();
+      const patch_code = document.getElementById('patchEditor').value.trim();
+      if (!guard_key || !patch_code) return alert('Select a Guard Key and enter patch code first.');
+      const res = await fetch(API_BASE + '/api/push-patch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guard_key: guard_key, patch_code: patch_code })
+      });
+      if (res.ok) alert('⚡ Live Patch Pushed Successfully!');
+    }
+
+    async function simulateCrash() {
+      const guard_key = document.getElementById('activeGuardKey').value.trim();
+      if (!guard_key) return alert('Please select a website Guard Key first.');
+      const res = await fetch(API_BASE + '/api/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guard_key: guard_key,
+          error_type: 'TypeError',
+          message: 'Cannot read properties of undefined (reading "checkout")',
+          page_url: window.location.origin + '/checkout',
+          snapshot: { file: 'app.js', line: 42 }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) alert(data.error || 'Failed to simulate crash');
+      loadDashboard();
+    }
+
+    async function deleteAccount() {
+      if (!confirm('Are you sure? This will permanently delete your account and all data!')) return;
+      await fetch(API_BASE + '/api/account?email=' + encodeURIComponent(userEmail), { method: 'DELETE' });
+      logout();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
+
