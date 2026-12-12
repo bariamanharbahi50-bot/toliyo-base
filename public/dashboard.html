@@ -1,98 +1,184 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TOLIYO GUARD - Command Center</title>
-<style>
-  body { background: #0a0f1c; color: #ffffff; font-family: system-ui, sans-serif; padding: 16px; margin: 0; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .logo { font-size: 22px; font-weight: bold; color: #29b6f6; }
-  .card { background: #131c31; border-radius: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid #1e293b; }
-  h2 { margin-top: 0; font-size: 18px; color: #ffffff; }
-  input, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #2d3748; background: #0d1323; color: #fff; box-sizing: border-box; margin-bottom: 10px; font-size: 14px; }
-  button { background: #29b6f6; color: #050a14; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-right: 6px; margin-top: 6px; font-size: 14px; }
-  button.full { width: 100%; margin-right: 0; }
-  button.purple { background: #c084fc; color: #050a14; }
-  button.dark { background: #263147; color: #ffffff; border: 1px solid #3b4863; }
-  button.red { background: #ef4444; color: #ffffff; }
-  pre { background: #0d1323; padding: 12px; border-radius: 8px; overflow-x: auto; color: #38bdf8; font-size: 13px; border: 1px solid #1e293b; white-space: pre-wrap; word-break: break-all; }
-  pre.ai-box { background: #1e1b4b; border: 1px solid #4c1d95; color: #e2e8f0; }
-  .badge-red { background: #ef4444; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
-  .badge-green { background: #22c55e; color: #052e16; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: 6px; }
-  .credit-grid { display: flex; justify-content: space-between; background: #0d1323; padding: 12px; border-radius: 8px; border: 1px solid #1e293b; margin-bottom: 12px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOLIYO GUARD — Command Center</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .badge-red { background: #ef4444; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    .badge-green { background: #22c55e; color: #052e16; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: 6px; }
+    .ai-box { background: #1e1b4b; border: 1px solid #4c1d95; color: #e2e8f0; padding: 12px; border-radius: 8px; margin-top: 8px; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+    .script-code { background: #070b14; padding: 10px; border-radius: 8px; color: #38bdf8; font-size: 12px; border: 1px solid #1e293b; word-break: break-all; margin: 8px 0; display: block; }
+  </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="logo">🛡️ TOLIYO GUARD</div>
-  <button class="dark" onclick="logout()">Logout</button>
-</div>
 
-<div class="card">
-  <div style="font-size:12px; color:#94a3b8; margin-bottom:8px;">Account: <strong id="userEmailDisplay" style="color:#fff;"></strong></div>
-  <div class="credit-grid">
-    <div>
-      <div style="font-size:12px; color:#94a3b8;">24h Free Trials Left</div>
-      <div style="font-size:18px; font-weight:bold; color:#22c55e;"><span id="trialsCount">5</span>/5</div>
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <a href="/index.html" class="logo">🛡️ TOLIYO GUARD</a>
+    <div class="nav-links">
+      <a href="/index.html">Home</a>
+      <a href="/pricing.html">Pricing</a>
+      <a href="/docs.html">How It Works</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/dashboard.html" class="active">Dashboard</a>
+      <button class="btn btn-outline" onclick="logout()">Logout</button>
     </div>
-    <div style="text-align:right;">
-      <div style="font-size:12px; color:#94a3b8;">Paid Credits Available</div>
-      <div style="font-size:18px; font-weight:bold; color:#29b6f6;"><span id="creditsCount">0</span> Credits</div>
+  </nav>
+
+  <div class="container">
+    <!-- Account & Credits Card -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem;">
+        <div>
+          <span style="font-size: 12px; color: var(--text-muted);">Logged in as</span>
+          <h2 id="userEmailDisplay" style="margin: 0; color: #fff;">Loading...</h2>
+        </div>
+        <div style="display: flex; gap: 2rem; background: #070b14; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--border);">
+          <div>
+            <div style="font-size: 12px; color: var(--text-muted);">24h Free Trials Left</div>
+            <div style="font-size: 20px; font-weight: bold; color: var(--success);"><span id="trialsCount">5</span>/5</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 12px; color: var(--text-muted);">Paid Credits Available</div>
+            <div style="font-size: 20px; font-weight: bold; color: var(--primary);"><span id="creditsCount">0</span> Credits</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Dodo Payments Checkout Buttons -->
+      <div class="grid-2">
+        <button class="btn btn-primary" onclick="buyCredits('5-inr')">💳 Buy 5 Credits — ₹549 (India)</button>
+        <button class="btn btn-primary" onclick="buyCredits('5-usd')">💳 Buy 5 Credits — $12.00 (Global)</button>
+        <button class="btn btn-accent" onclick="buyCredits('pro-inr')">🚀 Buy 11 Credits Pro Pack — ₹1,099 (India)</button>
+        <button class="btn btn-accent" onclick="buyCredits('pro-usd')">🚀 Buy 11 Credits Pro Pack — $24.00 (Global)</button>
+      </div>
+    </div>
+
+    <!-- Connect Website Card -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-bottom: 1rem;">+ Connect a Website</h2>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input type="text" id="siteName" placeholder="Website URL (e.g. https://my-store.com)" style="flex: 1; margin-bottom: 0;">
+        <button class="btn btn-primary" onclick="addSite()">Generate 1-Line Guard Script</button>
+      </div>
+    </div>
+
+    <!-- Protected Websites List (With Select & Delete Button) -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-bottom: 1rem;">Protected Websites</h2>
+      <div id="sitesList" style="color: var(--text-muted);">Checking connected websites...</div>
+    </div>
+
+    <!-- Live Time-Machine Editor -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-bottom: 1rem;">⚡ Live Time-Machine Editor</h2>
+      <input type="text" id="activeGuardKey" placeholder="Select a website above to load Guard Key">
+      <textarea id="patchEditor" rows="5" placeholder="// Paste or load AI Self-Healing Patch here..."></textarea>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" style="flex: 1;" onclick="pushPatch()">⚡ Push Live Patch Now</button>
+        <button class="btn btn-outline" style="flex: 1;" onclick="simulateCrash()">🧪 Simulate Test Crash</button>
+      </div>
+    </div>
+
+    <!-- Recorded Crash Snapshots (With AI Patch & Individual Delete) -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0;">Recorded Crash Snapshots</h2>
+        <button class="btn btn-outline" onclick="loadDashboard()">🔄 Refresh</button>
+      </div>
+      <div id="crashList" style="color: var(--text-muted);">Checking crash logs...</div>
+    </div>
+
+    <!-- Danger Zone: Delete Account -->
+    <div class="card" style="border-color: rgba(239, 68, 68, 0.4);">
+      <h3 style="color: var(--danger); margin-bottom: 0.5rem;">⚠️ Account Management</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+        Want to remove all your data? You can permanently delete your account and all crash records anytime.
+      </p>
+      <button class="btn btn-danger" onclick="deleteAccount()">Delete My Account Permanently</button>
     </div>
   </div>
-  <button class="full" onclick="buyCredits('5-inr')">💳 Buy 5 Credits - ₹549</button>
-  <button class="full" onclick="buyCredits('5-usd')">💳 Buy 5 Credits - $12</button>
-  <button class="full purple" onclick="buyCredits('pro-inr')">🚀 Buy 11 Credits Pro Pack - ₹1099</button>
-  <button class="full purple" onclick="buyCredits('pro-usd')">🚀 Buy 11 Credits Pro Pack - $24</button>
-</div>
 
-<div class="card">
-  <h2>+ Connect a Website</h2>
-  <input type="text" id="siteName" placeholder="Website Name (e.g. https://my-store.com)">
-  <button class="full" onclick="addSite()">Generate 1-Line Guard Script</button>
-</div>
+  <footer>
+    <p>© 2026 TOLIYO GUARD. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="/terms.html">Terms & Conditions</a>
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/refund.html">Refund Policy</a>
+      <a href="/contact.html">Contact Us</a>
+    </div>
+  </footer>
 
-<div class="card">
-  <h2>Protected Websites</h2>
-  <div id="sitesList">Loading...</div>
-</div>
+  <script>
+    const API_BASE = window.location.origin;
+    const userEmail = localStorage.getItem('toliyo_user');
+    if (!userEmail) window.location.href = '/index.html';
+    document.getElementById('userEmailDisplay').innerText = userEmail;
 
-<div class="card">
-  <h2>⚡ Live Time-Machine Editor</h2>
-  <input type="text" id="activeGuardKey" placeholder="Select a website above to load Guard Key">
-  <textarea id="patchEditor" rows="5" placeholder="// Paste or load AI Self-Healing Patch here..."></textarea>
-  <button class="full" onclick="pushPatch()">⚡ Push Live Patch Now</button>
-  <button class="full dark" onclick="simulateCrash()">🧪 Simulate Test Crash</button>
-</div>
+    // आपके असली Dodo Payments Checkout Links (Customer Email के साथ)
+    function buyCredits(pack) {
+      const links = {
+        "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1",
+        "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
+        "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
+        "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1"
+      };
+      const checkoutUrl = `${links[pack]}&email=${encodeURIComponent(userEmail)}`;
+      window.open(checkoutUrl, '_blank');
+    }
 
-<div class="card">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-    <h2 style="margin:0;">Recorded Crash Snapshots</h2>
-    <button class="dark" style="margin:0;" onclick="loadDashboard()">Refresh</button>
-  </div>
-  <div id="crashList">Loading...</div>
-</div>
+    function logout() {
+      localStorage.removeItem('toliyo_user');
+      window.location.href = '/index.html';
+    }
 
-<script>
-const API_BASE = window.location.origin;
-const userEmail = localStorage.getItem('toliyo_user');
-if (!userEmail) window.location.href = '/';
-document.getElementById('userEmailDisplay').innerText = userEmail;
+    async function loadDashboard() {
+      try {
+        const res = await fetch(`${API_BASE}/api/dashboard-data?email=${encodeURIComponent(userEmail)}`);
+        const data = await res.json();
 
-function buyCredits(pack){
-  const links = {
-    "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1",
-    "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
-    "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
-    "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1"
-  };
-  window.location.href = links[pack];
-}
+        document.getElementById('trialsCount').innerText = data.freeTrials ?? 5;
+        document.getElementById('creditsCount').innerText = data.credits ?? 0;
 
-function logout() { localStorage.removeItem('toliyo_user'); window.location.href = '/'; }
+        // Protected Websites Render
+        const sitesDiv = document.getElementById('sitesList');
+        if (data.websites && data.websites.length > 0) {
+          sitesDiv.innerHTML = data.websites.map(site => `
+            <div style="background:#070b14; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <strong style="color:#fff; font-size:15px;">${site.site_name || site.url}</strong>
+                  <span class="badge-green">Active</span>
+                </div>
+                <div>
+                  <button class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="selectSite('${site.guard_key}')">Select Key</button>
+                  <button class="btn btn-danger" onclick="deleteSite('${site.id || site.guard_key}')">Delete</button>
+                </div>
+              </div>
+              <code class="script-code">&lt;script src="${API_BASE}/guard.js" data-key="${site.guard_key}"&gt;&lt;/script&gt;</code>
+            </div>
+          `).join('');
+        } else {
+          sitesDiv.innerHTML = '<p>No websites connected yet. Add your website URL above to generate your script.</p>';
+        }
 
-async function loadDashboard() {
-  const res = await fetch(`${API_BASE}/api/dashboard-data?email=${encodeURIComponent(userEmail)}`);
-  const data = await res.json();
-  document
+        // Crash Snapshots Render
+        const crashDiv = document.getElementById('crashList');
+        if (data.crashes && data.crashes.length > 0) {
+          crashDiv.innerHTML = data.crashes.map(c => `
+            <div style="background:#070b14; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <div>
+                  <span class="badge-red">CRASH</span>
+                  <strong style="color:#fff; margin-left:6px;">${c.error_message || 'Runtime Error'}</strong>
+                </div>
+                <button class="btn btn-danger" onclick="deleteCrash('${c.id}')">Delete</button>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">URL: ${c.page_url || 'N/A'} | Time: ${new Date(c.created_at).toLocaleString()}</div>
+              ${c.ai_patch ? `<div class="ai-box"><strong>🤖 AI Self-Heal Patch:</strong><br>${c.ai_patch}<br><button class="btn btn-primary" style="margin-top:8px; padding:5px 10px; font-size:12px;" onclick="loadPatchToEditor(\`${c.ai_patch.replace(/`/g, '\\`')}\`)">Load into Editor ↑</button></div>` : ''}
+            </div>
+          `).join('');
+        } else {
+    
