@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — TOLIYO GUARD</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="/index.html" class="logo">🛡️ TOLIYO GUARD</a>
+    <div class="nav-links">
+      <a href="/index.html">Home</a>
+      <a href="/pricing.html" class="active">Pricing</a>
+      <a href="/docs.html">How It Works</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/index.html#authSection" class="btn btn-primary">Command Center →</a>
+    </div>
+  </nav>
+
+  <section class="container" style="padding-top: 3rem;">
+    <h1 style="text-align: center; margin-bottom: 0.5rem;">💳 Simple &amp; Transparent Global Pricing</h1>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 2.5rem;">
+      🎁 <strong>Daily Free Trial:</strong> 5 Crash Captures FREE every 24 hours for all accounts. No credit card required.
+    </p>
+
+    <div class="grid-2">
+      <!-- 5 Credits Pack -->
+      <div class="card" style="border-color: var(--primary);">
+        <h3 style="color: var(--primary); margin-bottom: 8px;">⚡ 5 Error Credits Pack</h3>
+        <p style="font-size: 1.5rem; font-weight: bold; margin-bottom: 10px;">₹549 (India) / $12.00 (USD)</p>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.2rem;">
+          Prepaid pack of 5 AI Self-Healing crash capture credits. Credits never expire and are delivered instantly in your dashboard.
+        </p>
+        <ul style="color: var(--text-muted); margin-bottom: 1.5rem; padding-left: 1.2rem;">
+          <li>Real-time JavaScript runtime error capture</li>
+          <li>Full browser snapshot &amp; stack trace</li>
+          <li>One-click AI hot-patch generation</li>
+          <li>Lifetime validity (No monthly subscription)</li>
+        </ul>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" style="flex: 1;" onclick="buyCredits('5-inr')">Buy — ₹549</button>
+          <button class="btn btn-outline" style="flex: 1;" onclick="buyCredits('5-usd')">Buy — $12</button>
+        </div>
+      </div>
+
+      <!-- 11 Credits Pro Pack -->
+      <div class="card" style="border-color: var(--accent);">
+        <h3 style="color: var(--accent); margin-bottom: 8px;">🚀 11 Error Credits (Pro Pack)</h3>
+        <p style="font-size: 1.5rem; font-weight: bold; margin-bottom: 10px;">₹1,099 (India) / $24.00 (USD)</p>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.2rem;">
+          Includes 1 Bonus Credit! Ideal for production applications, SaaS platforms, and high-traffic websites.
+        </p>
+        <ul style="color: var(--text-muted); margin-bottom: 1.5rem; padding-left: 1.2rem;">
+          <li>11 AI Self-Healing crash capture credits</li>
+          <li>Priority AI patch generation</li>
+          <li>Multi-domain support under one account</li>
+          <li>Lifetime validity (Credits never expire)</li>
+        </ul>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-accent" style="flex: 1;" onclick="buyCredits('pro-inr')">Buy — ₹1099</button>
+          <button class="btn btn-outline" style="flex: 1;" onclick="buyCredits('pro-usd')">Buy — $24</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 TOLIYO GUARD. Operated by Baria Manharbhai (Vadodara, Gujarat, India). All rights reserved.</div>
+    <div class="footer-links">
+      <a href="/pricing.html">Pricing</a>
+      <a href="/docs.html">Documentation</a>
+      <a href="/terms.html">Terms &amp; Conditions</a>
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/refund.html">Refund Policy</a>
+      <a href="/contact.html">Contact Us</a>
+    </div>
+  </footer>
+
+  <script>
+    function buyCredits(pack) {
+      const links = {
+        "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1",
+        "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
+        "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
+        "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1"
+      };
+      const savedEmail = localStorage.getItem('toliyo_user');
+      const targetUrl = savedEmail ? links[pack] + '&email=' + encodeURIComponent(savedEmail) : links[pack];
+      window.location.href = targetUrl;
+    }
+  </script>
+</body>
+</html>
