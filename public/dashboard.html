@@ -192,5 +192,32 @@
       alert('🚀 Live Patch Pushed Successfully!');
     }
 
-    async function simulateCrash() {
+        async function simulateCrash() {
+      const guard_key = document.getElementById('activeGuardKey').value.trim();
+      if (!guard_key) return alert('Please select a website Guard Key first!');
+      await fetch(API_BASE + '/api/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guard_key,
+          error_type: 'TypeError',
+          message: "Cannot read properties of undefined (reading 'price')",
+          page_url: window.location.href,
+          snapshot: { file: 'checkout.js', line: 42 }
+        })
+      });
+      loadDashboard();
+    }
+
+    async function deleteAccount() {
+      if (!confirm('Are you sure you want to permanently delete your account?')) return;
+      localStorage.removeItem('toliyo_user');
+      window.location.href = '/';
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
+
     
