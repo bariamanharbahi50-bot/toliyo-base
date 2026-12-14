@@ -45,9 +45,9 @@ window.addEventListener('error', function(ev) {
 });
 
 /* 2. PERMANENT SOURCE FIX
--> स्थान: ${loc}
--> समस्या: ${message}
--> समाधान: इस लाइन पर वेरिएबल को अपडेट करने से पहले null/undefined चेक (जैसे: obj?.property || 0) लगाएं।
+-> Location: ${loc}
+-> Issue: ${message}
+-> Fix: Add null/undefined checks before accessing properties (e.g. obj?.property || 0).
 */`;
 }
 
@@ -218,4 +218,4 @@ router.post('/rollback-patch', async (req, res) => {
   const { patch_id, guard_key } = req.body;
   try {
     await ensureSchema();
-  
+                                          
