@@ -25,20 +25,22 @@ async function checkAndResetTrials(email) {
   try {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_trial_reset TIMESTAMP DEFAULT NOW()`);
     const res = await pool.query(
-      `UPDATE users SET free_trials = 5, last_trial_reset = NOW() WHERE email = $1 AND (last_trial_reset IS NULL OR last_trial_reset <= NOW() - INTERVAL '24 hours') RETURNING *`,
+      `UPDATE users SET free_trials = 5, last_trial_reset = NOW() WHERE email = $1 AND (last_trial_reset IS NULL OR last_trial_reset <= NOW() - INTERVAL '30 days') RETURNING *`,
       [email]
     );
     return res.rows[0];
-  } catch (e) { console.error('Trial reset check error:', e.message); }
+  } catch (e) {
+    console.error('Trial reset check error:', e.message);
+  }
 }
 
 function buildPatchCode(message, errorLocation) {
-  const safeSnippet = (message || '').substring(0, 35).replace(/"/g, '\\"');
+  const safeSnippet = (message || '').substring(0, 35).replace(/'/g, "\\'");
   const loc = errorLocation || 'Unknown Location';
   return `// 1. LIVE BROWSER HOT-PATCH
 // Location: ${loc}
 window.addEventListener('error', function(ev) {
-  if (ev.message && ev.message.indexOf("${safeSnippet}") !== -1) {
+  if (ev.message && ev.message.indexOf('${safeSnippet}') !== -1) {
     ev.preventDefault();
     console.warn('🛡️ TOLIYO Self-Healed prevented crash at ${loc}:', ev.message);
   }
@@ -63,7 +65,9 @@ router.post('/signup', async (req, res) => {
       [email, password]
     );
     res.json({ success: true, user: newUser.rows[0] });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.post('/login', async (req, res) => {
@@ -74,7 +78,9 @@ router.post('/login', async (req, res) => {
     const result = await pool.query('SELECT id, email, credits, free_trials FROM users WHERE email = $1 AND password = $2', [email, password]);
     if (result.rows.length === 0) return res.status(401).json({ error: 'Invalid email or password' });
     res.json({ success: true, user: result.rows[0] });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.get('/dashboard-data', async (req, res) => {
@@ -82,29 +88,39 @@ router.get('/dashboard-data', async (req, res) => {
   if (!email) return res.status(400).json({ error: 'Email required' });
   try {
     await ensureSchema();
-    await checkAndResetTrials(email);
     await pool.query(`ALTER TABLE crashes ADD COLUMN IF NOT EXISTS error_location TEXT`);
-    const userRes = await pool.query('SELECT id, email, credits, free_trials FROM users WHERE email = $1', [email]);
+    const userRes = await pool.query('SELECT email, credits, free_trials FROM users WHERE email = $1', [email]);
     const sitesRes = await pool.query('SELECT * FROM sites WHERE user_email = $1 ORDER BY created_at DESC', [email]);
     const keys = sitesRes.rows.map(s => s.guard_key);
     let crashes = [];
     if (keys.length > 0) {
-      const crashesRes = await pool.query('SELECT * FROM crashes WHERE guard_key = ANY($1) ORDER BY created_at DESC LIMIT 25', [keys]);
-      crashes = crashesRes.rows;
+      const crashRes = await pool.query('SELECT * FROM crashes WHERE guard_key = ANY($1) ORDER BY created_at DESC LIMIT 25', [keys]);
+      crashes = crashRes.rows;
     }
-    res.json({ user: userRes.rows[0] || { email, credits: 0, free_trials: 5 }, sites: sitesRes.rows, crashes });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+    res.json({
+      user: userRes.rows[0] || { credits: 0, free_trials: 5 },
+      sites: sitesRes.rows,
+      crashes
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-router.post('/sites', async (req, res) => {
-  const { site_name, user_email } = req.body;
-  if (!site_name || !user_email) return res.status(400).json({ error: 'Site name and email required' });
-  const guard_key = 'tly_guard_' + crypto.randomBytes(12).toString('hex');
+router.post('/add-site', async (req, res) => {
+  const { site_name, email } = req.body;
+  if (!site_name || !email) return res.status(400).json({ error: 'Site name and email required' });
   try {
     await ensureSchema();
-    const result = await pool.query('INSERT INTO sites (user_email, site_name, guard_key, auto_heal) VALUES ($1, $2, $3, FALSE) RETURNING *', [user_email, site_name, guard_key]);
+    const guardKey = 'tg_' + crypto.randomBytes(12).toString('hex');
+    const result = await pool.query(
+      'INSERT INTO sites (user_email, site_name, guard_key, auto_heal) VALUES ($1, $2, $3, FALSE) RETURNING *',
+      [email, site_name, guardKey]
+    );
     res.json({ success: true, site: result.rows[0] });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.post('/toggle-auto-heal', async (req, res) => {
@@ -113,13 +129,19 @@ router.post('/toggle-auto-heal', async (req, res) => {
     await ensureSchema();
     await pool.query('UPDATE sites SET auto_heal = $1 WHERE id = $2', [auto_heal, site_id]);
     res.json({ success: true });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.delete('/sites/:id', async (req, res) => {
   const { id } = req.params;
-  try { await pool.query('DELETE FROM sites WHERE id = $1', [id]); res.json({ success: true }); }
-  catch (err) { res.status(500).json({ error: err.message }); }
+  try {
+    await pool.query('DELETE FROM sites WHERE id = $1', [id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.post('/ingest', async (req, res) => {
@@ -164,14 +186,21 @@ router.post('/ingest', async (req, res) => {
       'INSERT INTO crashes (guard_key, error_type, message, page_url, error_location, status, ai_patch) VALUES ($1, $2, $3, $4, $5, $6, $7)',
       [guard_key, error_type, message, page_url, errorLocation, status, autoGeneratedPatch]
     );
+
     res.json({ success: true, auto_healed: isAutoHeal });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.delete('/crashes/:id', async (req, res) => {
   const { id } = req.params;
-  try { await pool.query('DELETE FROM crashes WHERE id = $1', [id]); res.json({ success: true }); }
-  catch (err) { res.status(500).json({ error: err.message }); }
+  try {
+    await pool.query('DELETE FROM crashes WHERE id = $1', [id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.post('/generate-fix/:crashId', async (req, res) => {
@@ -184,7 +213,9 @@ router.post('/generate-fix/:crashId', async (req, res) => {
 
     await pool.query('UPDATE crashes SET status = $1, ai_patch = $2 WHERE id = $3', ['HEAL_READY', generatedPatch, crashId]);
     res.json({ patch: generatedPatch });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.post('/push-patch', async (req, res) => {
@@ -198,7 +229,9 @@ router.post('/push-patch', async (req, res) => {
       [guard_key, patch_code, 'Manual Push']
     );
     res.json({ success: true });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.get('/patch-history', async (req, res) => {
@@ -211,11 +244,11 @@ router.get('/patch-history', async (req, res) => {
       [guard_key]
     );
     res.json({ history: historyRes.rows });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.post('/rollback-patch', async (req, res) => {
   const { patch_id, guard_key } = req.body;
-  try {
-    await ensureSchema();
-                             
+    
