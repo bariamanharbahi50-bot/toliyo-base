@@ -251,4 +251,20 @@ router.get('/patch-history', async (req, res) => {
 
 router.post('/rollback-patch', async (req, res) => {
   const { patch_id, guard_key } = req.body;
-  
+  if (!patch_id || !guard_key) return res.status(400).json({ error: 'Patch ID and Guard key required' });
+  try {
+    await ensureSchema();
+    const patchRes = await pool.query('SELECT patch_code FROM patch_history WHERE id = $1 AND guard_key = $2', [patch_id, guard_key]);
+    if (patchRes.rows.length === 0) return res.status(404).json({ error: 'Patch not found' });
+    const oldPatchCode = patchRes.rows[0].patch_code;
+    await pool.query('UPDATE sites SET live_patch_code = $1 WHERE guard_key = $2', [oldPatchCode, guard_key]);
+    await pool.query('UPDATE patch_history SET is_active = FALSE WHERE guard_key = $1', [guard_key]);
+    await pool.query('UPDATE patch_history SET is_active = TRUE WHERE id = $1', [patch_id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;
+
