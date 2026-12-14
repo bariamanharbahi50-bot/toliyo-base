@@ -42,7 +42,7 @@ function buildPatchCode(message, errorLocation) {
 window.addEventListener('error', function(ev) {
   if (ev.message && ev.message.indexOf('${safeSnippet}') !== -1) {
     ev.preventDefault();
-    console.warn('🛡️ TOLIYO Self-Healed prevented crash at ${loc}:', ev.message);
+    console.warn('TOLIYO Self-Healed prevented crash at ${loc}:', ev.message);
   }
 });
 
@@ -251,4 +251,4 @@ router.get('/patch-history', async (req, res) => {
 
 router.post('/rollback-patch', async (req, res) => {
   const { patch_id, guard_key } = req.body;
-    
+  
