@@ -4,10 +4,12 @@ const path = require('path');
 require('dotenv').config();
 const { pool, initDB } = require('./config/db');
 const apiRoutes = require('./routes/apiRoutes');
+
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
 initDB();
 
 app.get('/guard.js', async (req, res) => {
@@ -23,27 +25,31 @@ app.get('/guard.js', async (req, res) => {
   } catch (e) { console.error("Patch fetch error:", e.message); }
   const SERVER = req.protocol + '://' + req.get('host');
   res.send(`
-(function() {
-  const GUARD_KEY = "${key}";
-  const SERVER = "${SERVER}";
-  function reportCrash(type, msg, extra) {
-    if (!GUARD_KEY) return;
-    fetch(SERVER + "/api/ingest", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guard_key: GUARD_KEY, error_type: type, message: String(msg), page_url: window.location.href, device_info: navigator.userAgent, snapshot: { screen: window.innerWidth + "x" + window.innerHeight, ...extra } })
-    }).catch(() => {});
-  }
-  window.addEventListener("error", function(e) { reportCrash("JS_RUNTIME_CRASH", e.message, { file: e.filename, line: e.lineno }); });
-  window.addEventListener("unhandledrejection", function(e) { reportCrash("PROMISE_API_FAILURE", e.reason ? (e.reason.message || e.reason) : "Promise Rejected", {}); });
-  console.log("🛡️ TOLIYO Self-Healing Guard Active");
-  try { ${livePatch} } catch (patchErr) { reportCrash("HOT_PATCH_ERROR", patchErr.message, {}); }
-})();
+    (function() {
+      const GUARD_KEY = "${key}";
+      const SERVER = "${SERVER}";
+      function reportCrash(type, msg, extra) {
+        if (!GUARD_KEY) return;
+        fetch(SERVER + "/api/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ guard_key: GUARD_KEY, error_type: type, message: String(msg), page_url: window.location.href, device_info: navigator.userAgent, snapshot: extra || {} })
+        }).catch(() => {});
+      }
+      window.addEventListener("error", function(e) { reportCrash("JS_RUNTIME_CRASH", e.message, { file: e.filename, line: e.lineno }); });
+      window.addEventListener("unhandledrejection", function(e) { reportCrash("PROMISE_API_FAILURE", e.reason ? (e.reason.message || e.reason) : "Unhandled Promise"); });
+      console.log("🛡️ TOLIYO Self-Healing Guard Active");
+      try { ${livePatch} } catch (patchErr) { reportCrash("HOT_PATCH_ERROR", patchErr.message, {}); }
+    })();
   `);
 });
 
 app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+app.get('/history', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'history.html'));
 });
 
 app.use('/api', apiRoutes);
