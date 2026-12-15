@@ -265,39 +265,43 @@ router.post('/rollback-patch', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-// Dodo Payments Webhook (पेमेंट के बाद क्रेडिट जोड़ने के लिए)
+// Dodo Payments Webhook (अब ये चारों नए प्रोडक्ट्स को पहचानेगा)
 router.post('/webhook/dodo', async (req, res) => {
-    try {
-        const event = req.body;
-        
-        // सिर्फ सफल पेमेंट को प्रोसेस करें
-        if (event.type === 'payment.succeeded') {
-            const data = event.data;
-            const customerEmail = data.customer?.email || data.metadata?.email;
-            const productId = data.product_cart?.[0]?.product_id;
+  try {
+    const event = req.body;
 
-            let creditsToAdd = 0;
-            // आपके चारों प्रोडक्ट IDs के हिसाब से क्रेडिट तय करें
-            if (productId === 'pdt_0NtKwlJNV6RWaCOwfK0Oh' || productId === 'pdt_0NttYq5FUlCHyTabhf53Y') {
-                creditsToAdd = 5;
-            } else if (productId === 'pdt_0NtPAzg1WzZVKoNzcObjc' || productId === 'pdt_0NttKbnDVVgZpwGsvSlTG') {
-                creditsToAdd = 11;
-            }
+    // सिर्फ सफल पेमेंट को प्रोसेस करें
+    if (event.type === 'payment.succeeded') {
+      const data = event.data || {};
+      // पहले लॉगिन अकाउंट वाला ईमेल (metadata.email) चेक करें, फिर पेमेंट वाला ईमेल
+      const customerEmail = (data.metadata && data.metadata.email) || (data.customer && data.customer.email);
+      const productId = data.product_cart && data.product_cart[0] ? data.product_cart[0].product_id : data.product_id;
 
-            if (customerEmail && creditsToAdd > 0) {
-                await pool.query(
-                    'UPDATE users SET credits = COALESCE(credits, 0) + $1 WHERE email = $2',
-                    [creditsToAdd, customerEmail]
-                );
-                console.log(`Added ${creditsToAdd} credits to ${customerEmail}`);
-            }
-        }
-        res.status(200).json({ received: true });
-    } catch (err) {
-        console.error('Webhook Error:', err.message);
-        res.status(500).json({ error: err.message });
+      let creditsToAdd = 0;
+      if (productId === 'pdt_0NtXw1JMv6RWaC0wfKOoH' || productId === 'pdt_0NttYq5FU1CHyTaBhf53Y') {
+        creditsToAdd = 5;
+      } else if (productId === 'pdt_0NtPA2giWzZVKOnzC0bjc' || productId === 'pdt_0NttkbnDVvgZpwGsvSlTG') {
+        creditsToAdd = 11;
+      }
+
+      if (customerEmail && creditsToAdd > 0) {
+        await pool.query(
+          'UPDATE users SET credits = COALESCE(credits, 0) + $1 WHERE LOWER(email) = LOWER($2)',
+          [creditsToAdd, customerEmail.trim()]
+        );
+        console.log(`Added ${creditsToAdd} credits to ${customerEmail}`);
+      } else {
+        console.log('Webhook skipped:', { customerEmail, productId });
+      }
     }
+
+    res.status(200).json({ received: true });
+  } catch (err) {
+    console.error('Webhook Error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;
+
 
