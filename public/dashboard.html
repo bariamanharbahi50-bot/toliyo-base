@@ -91,10 +91,17 @@
     if (!userEmail) window.location.href = '/';
     else document.getElementById('userEmailDisplay').innerText = userEmail;
 
-    function payNow(pdt) {
-      const domain = "test.checkout." + "dodopayments" + ".com";
-      window.location.href = "https://" + domain + "/buy/" + pdt + "?quantity=1&email=" + encodeURIComponent(userEmail || '');
+    function buyCredits(pack) {
+    const links = {
+        "5-inr": "https://dodopayments.com",
+        "5-usd": "https://dodopayments.com",
+        "pro-inr": "https://dodopayments.com",
+        "pro-usd": "https://dodopayments.com"
+    };
+    const targetUrl = userEmail ? links[pack] + "&email=" + encodeURIComponent(userEmail) + "&metadata_email=" + encodeURIComponent(userEmail) : links[pack];
+    window.location.href = targetUrl;
     }
+    
 
     function logout() {
       localStorage.removeItem('toliyo_user');
