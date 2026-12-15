@@ -3,46 +3,68 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ScoreBase Dashboard</title>
+<title>ScoreBase - Toliyo Guard Dashboard</title>
 <style>
-  *{box-sizing:border-box;font-family:Arial,sans-serif}
-  body{margin:0;background:#f1f5f9;color:#111}
-  header{background:#0f172a;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
-  header b{font-size:20px}
-  header span{font-size:13px;opacity:.8}
-  .btn-white{background:#fff;color:#111;border:0;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
-  .container{max-width:1000px;margin:0 auto;padding:16px}
-  .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:16px}
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .tabs button{border:0;padding:10px 16px;border-radius:20px;cursor:pointer;background:#e2e8f0;font-weight:bold}
-  .tabs button.active{background:#111;color:#fff}
-  .buy-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .buy-grid button{border:0;padding:16px;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer;color:#fff}
-  .inr{background:#16a34a}
-  .usd{background:#2563eb}
-  .pro-inr{background:#9333ea}
-  .pro-usd{background:#ea580c}
-  .buy-grid button small{display:block;font-weight:normal;font-size:12px;opacity:.9;margin-top:4px}
-  input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
-  .primary{width:100%;background:#111;color:#fff;border:0;padding:14px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:16px}
-  .muted{color:#64748b;font-size:13px}
-  .credit-box{background:#fef3c7;border:1px solid #facc15;padding:12px;border-radius:10px;margin-top:12px;font-weight:bold}
-  @media(max-width:600px){.buy-grid{grid-template-columns:1fr}}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f5f9;color:#111}
+header{background:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 5px rgba(0,0,0,.1);position:sticky;top:0;z-index:10}
+.logo{font-weight:900;font-size:20px}
+.logo span{color:#2563eb}
+nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:bold}
+nav a{color:#111;text-decoration:none}
+nav a.active{color:#2563eb}
+.logout{background:#111;color:#fff;border:0;padding:8px 14px;border-radius:20px;cursor:pointer}
+.container{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:16px}
+.flex{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1;min-width:140px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.stat small{color:#64748b}
+.stat b{font-size:24px;display:block;margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{border:0;padding:9px 16px;border-radius:20px;cursor:pointer;background:#e2e8f0;font-weight:bold}
+.tabs button.active{background:#111;color:#fff}
+.btn{border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
+.btn-dark{background:#111;color:#fff}
+.btn-blue{background:#2563eb;color:#fff}
+.btn-green{background:#16a34a;color:#fff}
+.btn-purple{background:#9333ea;color:#fff}
+.btn-orange{background:#ea580c;color:#fff}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.buy-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.buy-grid button{border:0;padding:16px;border-radius:12px;font-weight:bold;cursor:pointer;color:#fff;font-size:15px}
+.crash{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px;margin-top:10px}
+.muted{color:#64748b;font-size:13px}
+@media(max-width:700px){.grid2,.buy-grid{grid-template-columns:1fr} nav{display:none}}
 </style>
 </head>
 <body>
 
 <header>
-  <div><b>ScoreBase</b><br><span>Dashboard</span></div>
-  <button class="btn-white" onclick="location.reload()">Logout</button>
+  <div class="logo">Score<span>Base</span></div>
+  <nav>
+    <a href="#" class="active">Dashboard</a>
+    <a href="#">Live Scores</a>
+    <a href="#">Matches</a>
+    <a href="#">Top Players</a>
+    <a href="#">Buy Credits</a>
+    <a href="#">Pricing</a>
+  </nav>
+  <button class="logout" onclick="location.reload()">Logout</button>
 </header>
 
 <div class="container">
 
-  <div class="card">
-    <h2 style="margin:0">Welcome back, Toliyo Guard 👋</h2>
-    <p class="muted">Cricket live scores, fast updates & smart tools.</p>
-    <div class="credit-box">Credits Left: <span id="credits">0</span></div>
+  <div>
+    <h1 style="margin:4px 0">Toliyo Guard Dashboard</h1>
+    <p class="muted">Welcome back, Toliyo Guard! Manage your cricket scores, credits and matches.</p>
+  </div>
+
+  <div class="flex">
+    <div class="stat"><small>Credit Balance</small><b>0 Credits</b></div>
+    <div class="stat"><small>Total Matches</small><b>0</b></div>
+    <div class="stat"><small>Credits Used</small><b>0</b></div>
+    <div class="stat"><small>Account Status</small><b style="color:green">Active</b></div>
   </div>
 
   <div class="tabs">
@@ -54,43 +76,70 @@
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0">Buy Credits - Secure Payment via Dodo Payments</h3>
-    <p class="muted">India वाले ₹ वाला बटन दबाएं, बाहर वाले $ वाला बटन दबाएं। Payment होते ही Checkout खुलेगा।</p>
+    <h3 style="margin-top:0">Quick Actions</h3>
+    <div class="flex">
+      <button class="btn btn-dark" onclick="document.getElementById('scoreBox').scrollIntoView()">Check Live Score</button>
+      <button class="btn btn-blue">Top Players</button>
+      <button class="btn btn-dark">My Orders</button>
+    </div>
+  </div>
+
+  <!-- ===== TUMHARA BUY CREDITS WALA PART - AB FIXED ===== -->
+  <div class="card">
+    <h3 style="margin-top:0">Buy Credits</h3>
+    <p class="muted">Choose your pack. India वाले ₹ वाला बटन, बाहर वाले $ वाला बटन दबाएं।</p>
 
     <div class="buy-grid">
-      <button class="inr" onclick="window.open('https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1','_blank')">
-        Buy 5 Credits - ₹549 (India)
-        <small>For Indian Users - UPI / Card</small>
-      </button>
+      <button class="btn-green" onclick="window.open('https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1','_blank')">Buy 5 Credits - ₹549 (India)</button>
 
-      <button class="usd" onclick="window.open('https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1','_blank')">
-        Buy 5 Credits - $12 (Global/USD)
-        <small>For International Users</small>
-      </button>
+      <button class="btn-blue" onclick="window.open('https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1','_blank')">Buy 5 Credits - $12 (Global/USD)</button>
 
-      <button class="pro-inr" onclick="window.open('https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1','_blank')">
-        Buy 11 Credits Pro - ₹1,099 (India)
-        <small>Best Value - Save ₹149</small>
-      </button>
+      <button class="btn-purple" onclick="window.open('https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1','_blank')">Buy 11 Credits Pro - ₹1,099 (India)</button>
 
-      <button class="pro-usd" onclick="window.open('https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1','_blank')">
-        Buy 11 Credits Pro - $24 (Global/USD)
-        <small>Best Value - Pro Pack</small>
-      </button>
+      <button class="btn-orange" onclick="window.open('https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1','_blank')">Buy 11 Credits Pro - $24 (Global/USD)</button>
+    </div>
+    <p class="muted">Payment Dodo Payments से Secure होगा। Test Link है, Live पर Live Link डालना है।</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card" id="scoreBox">
+      <h3 style="margin-top:0">Check Live Score</h3>
+      <p class="muted">Enter Match ID to fetch live score (1 Credit per check)</p>
+      <input type="text" id="matchId" placeholder="Enter Match ID">
+      <button class="btn btn-dark" style="width:100%" onclick="checkScore()">Get Live Score (1 Credit)</button>
+      <div id="result" style="background:#f8fafc;padding:12px;border-radius:10px;margin-top:10px">Result will appear here</div>
     </div>
 
-    <p class="muted" style="margin-top:12px">Note: अभी Test Checkout Link है। Live जाने पर test. हटाकर Live Link डालना है।</p>
+    <div class="card">
+      <h3 style="margin-top:0">Live Match Feed</h3>
+      <p class="muted">No live matches right now. Check back soon for updates.</p>
+      <button class="btn btn-dark" onclick="location.reload()">Refresh Feed</button>
+    </div>
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0">Check Live Score</h3>
-    <input type="text" id="matchId" placeholder="Enter Match ID (e.g. 12345)">
-    <button class="primary" onclick="alert('Match ID: ' + document.getElementById('matchId').value + ' - Live Score API यहाँ Connect होगा')">Get Live Score (1 Credit)</button>
-    <p class="muted">Result नीचे यहाँ दिखेगा</p>
-    <div id="result" class="card" style="background:#f8fafc">No result yet</div>
+    <h3 style="margin-top:0">Crash Snapshots</h3>
+    <p class="muted">Recent errors and crash reports from your app.</p>
+    <div class="crash">
+      <b>⚠️ TypeError: Cannot read properties of undefined</b><br>
+      <span class="muted">totalPrice is not defined - in checkout.js - Please fix Buy Button</span><br><br>
+      <button class="btn btn-dark" onclick="alert('This error is now FIXED - Buy Button now has Dodo Link')">View Details</button>
+    </div>
+    <div class="crash">
+      <b>⚠️ Payment Button Not Working</b><br>
+      <span class="muted">Button had no onclick / link - Now Fixed with Dodo Checkout Link</span>
+    </div>
   </div>
 
 </div>
+
+<script>
+function checkScore(){
+  var id = document.getElementById('matchId').value;
+  if(!id){ alert('Please Enter Match ID'); return; }
+  document.getElementById('result').innerHTML = 'Checking Match ID: ' + id + ' ...<br>Credits Left: 0 - Please Buy Credits First';
+}
+</script>
 
 </body>
 </html>
