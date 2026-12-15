@@ -13,13 +13,13 @@ header a{color:#fff;text-decoration:none;margin:0 8px;font-size:14px}
 .btn-primary{background:#2563eb;color:#fff}
 .btn-dark{background:#111;color:#fff}
 .btn-outline{background:#fff;border:1px solid #ddd;color:#111}
+.btn-danger{background:#dc2626;color:#fff}
 .container{max-width:1000px;margin:0 auto;padding:16px}
 .card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:16px}
 input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
 .muted{color:#64748b;font-size:13px}
 .buy-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
-.buy-grid button{border:0;padding:15px;border-radius:10px;font-weight:bold;cursor:pointer;color:#fff;font-size:14px}
-.green{background:#16a34a}.blue{background:#2563eb}.purple{background:#9333ea}.orange{background:#ea580c}
+.buy-grid button{border:0;padding:15px;border-radius:10px;font-weight:bold;cursor:pointer;color:#fff}
 footer{background:#0f172a;color:#fff;padding:16px;text-align:center;font-size:13px;margin-top:20px}
 @media(max-width:700px){.buy-grid{grid-template-columns:1fr} header nav{display:none}}
 </style>
@@ -39,50 +39,59 @@ footer{background:#0f172a;color:#fff;padding:16px;text-align:center;font-size:13
 
 <div class="container">
 
+  <!-- Welcome + Credits -->
   <div class="card">
-    <h2 style="margin:0">Welcome back, Toliyo Guard 👋</h2>
-    <p class="muted">Manage your websites, credits and crash snapshots from here.</p>
-    <h3>Credits Left: <span id="creditsLeft">0</span></h3>
+    <h2 style="margin:0">Welcome back, Toliyo Guard</h2>
+    <p class="muted">Manage your websites, credits and crash snapshots.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div><small class="muted">Credits Left</small><br><b id="creditsLeft" style="font-size:22px">0</b></div>
+      <div><small class="muted">Total Websites</small><br><b id="totalWebsites" style="font-size:22px">0</b></div>
+      <div><small class="muted">Total Crashes</small><br><b id="totalCrashes" style="font-size:22px">0</b></div>
+    </div>
     <p class="muted" id="userEmail"></p>
   </div>
 
-  <!-- ===== BUY CREDITS - PAYMENT WALA COLUMN - AB FIXED ===== -->
+  <!-- Buy Credits - Payment Wala Column -->
   <div class="card">
     <h3 style="margin-top:0">Buy Credits</h3>
-    <p class="muted">India वाले ₹ वाला बटन, बाहर वाले $ वाला बटन दबाएं। Payment Dodo Payments से होगा।</p>
+    <p class="muted">Choose your pack. India वाले ₹ वाला बटन, Global वाले $ वाला बटन दबाएं।</p>
     <div class="buy-grid">
-      <button class="green" onclick="buyWithDodo('5-inr')">Buy 5 Credits - ₹549 (India)</button>
-      <button class="blue" onclick="buyWithDodo('5-usd')">Buy 5 Credits - $12 (Global/USD)</button>
-      <button class="purple" onclick="buyWithDodo('pro-inr')">Buy 11 Credits Pro - ₹1,099 (India)</button>
-      <button class="orange" onclick="buyWithDodo('pro-usd')">Buy 11 Credits Pro - $24 (Global/USD)</button>
+      <button style="background:#16a34a" onclick="buyWithDodo('5-inr')">Buy 5 Credits - ₹549 (India)</button>
+      <button style="background:#2563eb" onclick="buyWithDodo('5-usd')">Buy 5 Credits - $12 (Global/USD)</button>
+      <button style="background:#9333ea" onclick="buyWithDodo('pro-inr')">Buy 11 Credits Pro - ₹1,099 (India)</button>
+      <button style="background:#ea580c" onclick="buyWithDodo('pro-usd')">Buy 11 Credits Pro - $24 (Global/USD)</button>
     </div>
   </div>
 
-  <!-- ===== CONNECT WEBSITE ===== -->
+  <!-- Connect Website -->
   <div class="card">
     <h3 style="margin-top:0">Connect a Website</h3>
-    <p class="muted">Add your website URL to start capturing crashes.</p>
     <input type="text" id="websiteUrl" placeholder="Enter Website URL (e.g. https://example.com)">
-    <input type="text" id="websiteName" placeholder="Enter Website Name (e.g. My Shop)">
+    <input type="text" id="websiteName" placeholder="Enter Website Name">
     <button class="btn btn-dark" style="width:100%" onclick="connectWebsite()">Connect Website</button>
     <p class="muted" id="connectMsg"></p>
-    <button class="btn btn-outline" onclick="toggleAddWebsiteForm()">+ Add Website</button>
   </div>
 
-  <!-- ===== YOUR WEBSITES ===== -->
+  <!-- Your Websites -->
   <div class="card">
     <h3 style="margin-top:0">Your Connected Websites</h3>
-    <div id="websitesList"><p class="muted">No websites connected yet. Connect your first website above.</p></div>
+    <div id="websitesList"><p class="muted">No websites connected yet.</p></div>
   </div>
 
-  <!-- ===== CRASH SNAPSHOTS ===== -->
+  <!-- Live Traffic -->
+  <div class="card">
+    <h3 style="margin-top:0">Live Traffic</h3>
+    <p class="muted">Live visitors and errors will appear here.</p>
+    <div id="liveTraffic"><p class="muted">No live traffic right now.</p></div>
+  </div>
+
+  <!-- Crash Snapshots -->
   <div class="card">
     <h3 style="margin-top:0">Crash Snapshots</h3>
-    <p class="muted">Recent errors captured from your websites.</p>
-    <div id="crashesList"><p class="muted">No crashes captured yet. All systems operational.</p></div>
+    <div id="crashesList"><p class="muted">No crashes captured yet.</p></div>
   </div>
 
-  <!-- ===== AI PATCH ===== -->
+  <!-- AI Patch -->
   <div class="card">
     <h3 style="margin-top:0">AI Patch</h3>
     <p class="muted">Select a crash to generate AI fix.</p>
@@ -92,12 +101,12 @@ footer{background:#0f172a;color:#fff;padding:16px;text-align:center;font-size:13
 
 </div>
 
-<footer>© 2026 TOLIYO GUARD. Operated by Baria Manharbhai (Vadodara, Gujarat, India). All rights reserved.</footer>
+<footer>© 2026 TOLIYO GUARD. All rights reserved.<br><a href="index.html" style="color:#cbd5e1">Home</a> | <a href="contact.html" style="color:#cbd5e1">Contact</a></footer>
 
 <script>
 const API_BASE = window.location.origin;
 
-// ===== DODO PAYMENTS - FIXED, AB BUTTON SE KHULEGA =====
+// ===== DODO PAYMENT - YAHI FIX HAI =====
 function buyWithDodo(pack){
   const links = {
     "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1",
@@ -107,17 +116,13 @@ function buyWithDodo(pack){
   };
   const url = links[pack];
   if(url){ window.open(url, '_blank'); }
-  else{ alert('Link not found for: ' + pack); }
+  else{ alert('Invalid package'); }
 }
 
 function logout(){
   localStorage.removeItem('toliyo_token');
   localStorage.removeItem('toliyo_user');
   window.location.href = 'index.html';
-}
-
-function toggleAddWebsiteForm(){
-  document.getElementById('websiteUrl').focus();
 }
 
 async function connectWebsite(){
@@ -133,10 +138,10 @@ async function connectWebsite(){
       body: JSON.stringify({url, name: name || url})
     });
     const data = await res.json();
-    if(!res.ok){ alert(data.error || 'Failed to connect'); return; }
+    if(!res.ok){ alert(data.error || 'Failed'); return; }
     document.getElementById('connectMsg').innerText = 'Website Connected Successfully!';
     loadDashboard();
-  }catch(e){ alert('Server error, try again'); }
+  }catch(e){ alert('Server error'); }
 }
 
 function generatePatch(){
@@ -154,16 +159,17 @@ async function loadDashboard(){
     const res = await fetch(API_BASE + '/api/dashboard', {headers:{'Authorization':'Bearer ' + token}});
     const data = await res.json();
     if(data.credits !== undefined) document.getElementById('creditsLeft').innerText = data.credits;
-    if(data.websites) loadWebsites(data.websites);
-    if(data.crashes && data.crashes.length > 0){
+    if(data.websites){
+      document.getElementById('totalWebsites').innerText = data.websites.length;
+      if(data.websites.length>0){
+        document.getElementById('websitesList').innerHTML = data.websites.map(w=>'<div style="background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+(w.name||w.url)+'</b><br><span class="muted">'+w.url+'</span></div>').join('');
+      }
+    }
+    if(data.crashes && data.crashes.length>0){
+      document.getElementById('totalCrashes').innerText = data.crashes.length;
       document.getElementById('crashesList').innerHTML = data.crashes.map(c=>'<div style="background:#fef2f2;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+(c.message||'Error')+'</b><br><span class="muted">'+(c.url||'')+'</span></div>').join('');
     }
   }catch(e){}
-}
-
-function loadWebsites(list){
-  if(!list || list.length===0) return;
-  document.getElementById('websitesList').innerHTML = list.map(w=>'<div style="background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+(w.name||w.url)+'</b><br><span class="muted">'+w.url+'</span></div>').join('');
 }
 
 loadDashboard();
