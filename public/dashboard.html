@@ -15,7 +15,7 @@
       <a href="/docs.html">How It Works</a>
       <a href="/contact.html">Contact</a>
       <a href="/dashboard" class="active">Dashboard</a>
-      <a href="/history.html">⏪ Patch History</a>
+      <a href="/history.html">📜 Patch History</a>
       <button class="btn btn-outline" onclick="logout()">Logout</button>
     </div>
   </nav>
@@ -27,28 +27,28 @@
           <small style="color:#94a3b8;">Account</small>
           <h2 id="userEmailDisplay" style="margin:0;">Developer</h2>
         </div>
-        <div style="display:flex;gap:20px;background:#0f172a;padding:12px 16px;border-radius:10px;">
-          <div><small style="color:#94a3b8;">24h Free Trials</small><div style="font-size:18px;font-weight:bold;color:#22c55e;"><span id="trialsCount">0</span>/5</div></div>
+        <div style="display:flex;gap:20px;background:#0f172a;padding:12px 20px;border-radius:10px;">
+          <div><small style="color:#94a3b8;">24h Free Trials</small><div style="font-size:18px;font-weight:bold;color:#22c55e;"><span id="trialsCount">0</span></div></div>
           <div><small style="color:#94a3b8;">Paid Credits</small><div style="font-size:18px;font-weight:bold;color:#38bdf8;"><span id="creditsCount">0</span> Credits</div></div>
         </div>
       </div>
 
       <div class="grid-2">
-        <button type="button" class="btn btn-primary" onclick="buyCredits('5-inr')">💳 Buy 5 Credits - ₹549 (India)</button>
-        <button type="button" class="btn btn-primary" onclick="buyCredits('5-usd')">💳 Buy 5 Credits - $12 (Global/EUR)</button>
-        <button type="button" class="btn btn-accent" onclick="buyCredits('pro-inr')">🚀 Buy 11 Credits Pro - ₹1,099 (India)</button>
-        <button type="button" class="btn btn-accent" onclick="buyCredits('pro-usd')">🚀 Buy 11 Credits Pro - $24 (Global/EUR)</button>
+        <button type="button" class="btn btn-primary" onclick="buyCredits('5-inr')">Buy 5 Credits - ₹549 (India)</button>
+        <button type="button" class="btn btn-primary" onclick="buyCredits('5-usd')">Buy 5 Credits - $12 (Global/USD)</button>
+        <button type="button" class="btn btn-accent" onclick="buyCredits('pro-inr')">Buy 11 Credits Pro - ₹1,099 (India)</button>
+        <button type="button" class="btn btn-accent" onclick="buyCredits('pro-usd')">Buy 11 Credits Pro - $24 (Global/USD)</button>
       </div>
     </div>
 
     <div class="card" style="margin-bottom:24px;">
-      <h3 style="margin-bottom:12px;">+ Connect a Website</h3>
-      <input type="text" id="siteName" placeholder="Website URL (e.g. https://mystore.com)">
+      <h3 style="margin-bottom:12px;">➕ Connect a Website</h3>
+      <input type="text" id="siteName" placeholder="Website URL (e.g. https://mysite.com)">
       <button type="button" class="btn btn-primary" style="width:100%;" onclick="addSite()">Generate 1-Line Guard Script</button>
     </div>
 
     <div class="card" style="margin-bottom:24px;">
-      <h3 style="margin-bottom:16px;">Protected Websites</h3>
+      <h3 style="margin-bottom:16px;">🛡️ Protected Websites</h3>
       <div id="sitesList" style="color:#94a3b8;">Loading...</div>
     </div>
 
@@ -64,7 +64,7 @@
 
     <div class="card" style="margin-bottom:24px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <h3 style="margin:0;">Recorded Crash Snapshots</h3>
+        <h3 style="margin:0;">🚨 Recorded Crash Snapshots</h3>
         <button type="button" class="btn btn-outline" onclick="loadDashboard()">↻ Refresh</button>
       </div>
       <div id="crashList" style="color:#94a3b8;">Loading...</div>
@@ -94,10 +94,10 @@
 
     function buyCredits(pack) {
       const links = {
-        "5-inr": "https://dodopayments.com",
-        "5-usd": "https://dodopayments.com",
-        "pro-inr": "https://dodopayments.com",
-        "pro-usd": "https://dodopayments.com"
+        "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1",
+        "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
+        "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
+        "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1"
       };
 
       const url = links[pack];
@@ -125,12 +125,13 @@
     async function loadDashboard() {
       if (!userEmail) return;
       try {
-        const res = await fetch(API_BASE + '/api/dashboard-data?email=' + encodeURIComponent(userEmail));
+        const res = await fetch(API_BASE + '/api/dashboard?email=' + encodeURIComponent(userEmail));
         const data = await res.json();
         if (data.user) {
-          document.getElementById('trialsCount').innerText = data.user.free_trials ?? 5;
+          document.getElementById('trialsCount').innerText = data.user.free_trials ?? 0;
           document.getElementById('creditsCount').innerText = data.user.credits ?? 0;
         }
+
         const sDiv = document.getElementById('sitesList');
         if (data.sites && data.sites.length > 0) {
           sDiv.innerHTML = data.sites.map(s => {
@@ -139,7 +140,7 @@
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                 <strong>${s.site_name}</strong>
                 <div style="display:flex;gap:6px;">
-                  <button type="button" class="btn" style="padding:4px 10px;font-size:12px;background:${isHealed ? '#22c55e' : '#334155'};color:#fff;" onclick="toggleAutoHeal(${s.id}, ${!isHealed})">Auto-Heal: ${isHealed ? 'ON' : 'OFF'}</button>
+                  <button type="button" class="btn" style="padding:4px 10px;font-size:12px;background:${isHealed ? '#22c55e' : '#64748b'};color:#fff;" onclick="toggleAutoHeal(${s.id}, ${!isHealed})">${isHealed ? 'Auto-Heal: ON' : 'Auto-Heal: OFF'}</button>
                   <button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="document.getElementById('activeGuardKey').value='${s.guard_key}'">Select Key</button>
                   <button type="button" class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="deleteSite(${s.id})">Delete</button>
                 </div>
@@ -162,7 +163,7 @@
                   <button type="button" class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="deleteCrash(${c.id})">Delete</button>
                 </div>
               </div>
-              ${c.ai_patch ? `<pre id="ai-code-${c.id}" style="font-size:12px;color:#22c55e;white-space:pre-wrap;margin-top:8px;">${c.ai_patch}</pre><button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;margin-top:6px;" onclick="movePatchToEditor(${c.id})">Use Patch</button>` : ''}
+              ${c.ai_patch ? `<pre id="ai-code-${c.id}" style="font-size:11px;color:#22c55e;white-space:pre-wrap;margin-top:8px;">${c.ai_patch}</pre><button type="button" class="btn btn-outline" style="padding:2px 8px;font-size:11px;margin-top:4px;" onclick="movePatchToEditor(${c.id})">Copy to Editor</button>` : ''}
             </div>
           `).join('');
         } else {
@@ -185,11 +186,20 @@
     async function addSite() {
       const site_name = document.getElementById('siteName').value.trim();
       if (!site_name) return alert('Enter website URL');
-      await fetch(API_BASE + '/api/add-site', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ site_name, email: userEmail }) });
+      await fetch(API_BASE + '/api/add-site', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ site_name, email: userEmail })
+      });
       document.getElementById('siteName').value = '';
       loadDashboard();
     }
 
-    async function deleteSite(id) { await fetch(API_BASE + '/api/sites/' + id, { method: 'DELETE' }); loadDashboard(); }
-    async function generateFix(id) { await fetch(API_BASE + '/api/generate-fix/' + id, { method: 'POST' }); loadDashboard(); }
+    async function deleteSite(id) {
+      await fetch(API_BASE + '/api/sites/' + id, { method: 'DELETE' });
+      loadDashboard();
+    }
+
+    async function generateFix(id) {
+      await fetch(API_BASE + '/api/generate-fix/' + id, { method: 'POST' });
     
