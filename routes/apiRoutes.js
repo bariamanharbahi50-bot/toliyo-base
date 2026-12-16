@@ -230,6 +230,43 @@ router.post('/delete-account', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+router.post('/webhook/dodo', async (req, res) => {
+  try {
+    const event = req.body;
+    const type = event.type || event.event_type;
+    const data = event.data || event;
+
+    if (type === 'payment.succeeded' || data.status === 'succeeded') {
+      const email = (data.metadata?.email || data.customer?.email || '').trim().toLowerCase();
+      
+      let productId = '';
+      if (data.product_cart && data.product_cart.length > 0) {
+        productId = data.product_cart[0].product_id;
+      } else {
+        productId = data.product_id || '';
+      }
+
+      let creditsToAdd = 0;
+      if (productId === 'pdt_0NttkbnDVvgZpwGsvSlTG' || productId === 'pdt_0NtPA2giWzZVKOnzC0bjc') {
+        creditsToAdd = 11;
+      } else if (productId === 'pdt_0NttYq5FU1CHyTaBhf53Y' || productId === 'pdt_0NtXw1JMv6RWaC0wfKOoH') {
+        creditsToAdd = 5;
+      }
+
+      if (email && creditsToAdd > 0) {
+        await ensureSchema();
+        await pool.query(
+          'UPDATE users SET credits = COALESCE(credits, 0) + $1 WHERE LOWER(email) = LOWER($2)',
+          [creditsToAdd, email]
+        );
+      }
+    }
+    res.status(200).json({ received: true });
+  } catch (err) {
+    console.error('Webhook Error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
 
 module.exports = router;
 
