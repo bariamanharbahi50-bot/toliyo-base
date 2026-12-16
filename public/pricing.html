@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pricing — TOLIYO GUARD</title>
+  <title>Pricing - TOLIYO GUARD</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-
   <nav class="navbar">
     <a href="/index.html" class="logo">🛡️ TOLIYO GUARD</a>
     <div class="nav-links">
@@ -15,14 +14,14 @@
       <a href="/pricing.html" class="active">Pricing</a>
       <a href="/docs.html">How It Works</a>
       <a href="/contact.html">Contact</a>
-      <a href="/index.html#authSection" class="btn btn-primary">Command Center →</a>
+      <a href="/index.html#authSection" class="btn btn-primary">Command Center</a>
     </div>
   </nav>
 
   <section class="container" style="padding-top: 3rem;">
-    <h1 style="text-align: center; margin-bottom: 0.5rem;">💳 Simple &amp; Transparent Global Pricing</h1>
+    <h1 style="text-align: center; margin-bottom: 0.5rem;">Simple &amp; Transparent Global Pricing</h1>
     <p style="text-align: center; color: var(--text-muted); margin-bottom: 2.5rem;">
-      🎁 <strong>Daily Free Trial:</strong> 5 Crash Captures FREE every 24 hours for all accounts. No credit card required.
+      <strong>Daily Free Trial:</strong> 5 Crash Captures FREE every 24 hours for all accounts. No credit card required.
     </p>
 
     <div class="grid-2">
@@ -40,8 +39,8 @@
           <li>Lifetime validity (No monthly subscription)</li>
         </ul>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn btn-primary" style="flex: 1;" onclick="buyCredits('5-inr')">Buy — ₹549</button>
-          <button class="btn btn-outline" style="flex: 1;" onclick="buyCredits('5-usd')">Buy — $12</button>
+          <button type="button" class="btn btn-primary" style="flex: 1;" onclick="buyCredits('5-inr')">Buy — ₹549</button>
+          <button type="button" class="btn btn-outline" style="flex: 1;" onclick="buyCredits('5-usd')">Buy — $12</button>
         </div>
       </div>
 
@@ -59,15 +58,15 @@
           <li>Lifetime validity (Credits never expire)</li>
         </ul>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn btn-accent" style="flex: 1;" onclick="buyCredits('pro-inr')">Buy — ₹1099</button>
-          <button class="btn btn-outline" style="flex: 1;" onclick="buyCredits('pro-usd')">Buy — $24</button>
+          <button type="button" class="btn btn-accent" style="flex: 1;" onclick="buyCredits('pro-inr')">Buy — ₹1099</button>
+          <button type="button" class="btn btn-outline" style="flex: 1;" onclick="buyCredits('pro-usd')">Buy — $24</button>
         </div>
       </div>
     </div>
   </section>
 
   <footer>
-    <div>© 2026 TOLIYO GUARD. Operated by Baria Manharbhai (Vadodara, Gujarat, India). All rights reserved.</div>
+    <p>© 2026 TOLIYO GUARD. Operated by Baria Manharbhai (Vadodara, Gujarat, India). All rights reserved.</p>
     <div class="footer-links">
       <a href="/pricing.html">Pricing</a>
       <a href="/docs.html">Documentation</a>
@@ -80,15 +79,25 @@
 
   <script>
     function buyCredits(pack) {
-      const links = {
-        "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1",
-        "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
-        "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
-        "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1"
-      };
       const savedEmail = localStorage.getItem('toliyo_user');
-      const targetUrl = savedEmail ? links[pack] + '&email=' + encodeURIComponent(savedEmail) : links[pack];
-      window.location.href = targetUrl;
+      if (!savedEmail || savedEmail.trim() === '') {
+        alert("Payment karne se pehle Sign Up ya Login karna zaroori hai!");
+        window.location.href = "/index.html#authSection";
+        return;
+      }
+
+      const links = {
+        "5-inr": "https://dodopayments.com",
+        "5-usd": "https://dodopayments.com",
+        "pro-inr": "https://dodopayments.com",
+        "pro-usd": "https://dodopayments.com"
+      };
+
+      const url = links[pack];
+      if (!url) return;
+
+      const cleanEmail = encodeURIComponent(savedEmail.trim());
+      window.location.href = url + "&email=" + cleanEmail + "&metadata_email=" + cleanEmail;
     }
   </script>
 </body>
