@@ -81,7 +81,16 @@
 
   <script>
     const API_BASE = window.location.origin;
-
+    function copyPatch(btn) {
+      const patchText = document.getElementById('patchEditor').value;
+      if (!patchText.trim()) return alert('Patch editor is empty!');
+      navigator.clipboard.writeText(patchText).then(function() {
+        const oldText = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(function() { btn.innerText = oldText; }, 1500);
+      });
+    }
+    
     function getUserEmail() {
       const raw = localStorage.getItem('toliyo_user');
       if (!raw) return '';
