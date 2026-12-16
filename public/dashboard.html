@@ -201,10 +201,48 @@
       loadDashboard();
     }
 
-    async function pushPatch() {
+        async function pushPatch() {
       const guard_key = document.getElementById('activeGuardKey').value.trim();
       const patch_code = document.getElementById('patchEditor').value;
       if (!guard_key) return alert('Select a website Guard Key first');
       await fetch(API_BASE + '/api/push-patch', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guard_key: guard_key, patch_code: patch_code })
+      });
+      alert('Live Patch Pushed Successfully!');
+      loadDashboard();
+    }
+
+    async function simulateCrash() {
+      const guard_key = document.getElementById('activeGuardKey').value.trim();
+      if (!guard_key) return alert('Select a website Guard Key first');
+      await fetch(API_BASE + '/api/report-crash', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guard_key: guard_key,
+          error_type: 'TypeError',
+          message: 'Cannot read properties of undefined (reading user)',
+          page_url: window.location.origin
+        })
+      });
+      loadDashboard();
+    }
+
+    async function deleteAccount() {
+      if (!confirm('Are you sure you want to permanently delete your account?')) return;
+      await fetch(API_BASE + '/api/delete-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: userEmail })
+      });
+      logout();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
+
     
