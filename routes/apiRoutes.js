@@ -1,7 +1,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
-const pool = require('../config/db');
+const { pool } = require('../config/db');
 
 async function ensureSchema() {
   await pool.query('ALTER TABLE sites ADD COLUMN IF NOT EXISTS auto_heal BOOLEAN DEFAULT FALSE');
