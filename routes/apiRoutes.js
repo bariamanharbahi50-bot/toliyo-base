@@ -25,7 +25,7 @@ async function checkAndResetTrials(email) {
   try {
     await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS last_trial_reset TIMESTAMP DEFAULT NOW()');
     await pool.query(
-      "UPDATE users SET free_trials = 5, last_trial_reset = NOW() WHERE email = $1 AND (last_trial_reset IS NULL OR last_trial_reset < NOW() - INTERVAL '24 hours')",
+      "UPDATE users SET free_trials = 5, last_trial_reset = NOW() WHERE LOWER(email) = LOWER($1) AND (last_trial_reset IS NULL OR last_trial_reset < NOW() - INTERVAL '24 hours')",
       [email]
     );
   } catch (e) {
@@ -47,7 +47,6 @@ function buildAutoHealPatch(message, errorLocation) {
 })();`;
 }
 
-// 1. Signup
 router.post('/signup', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
@@ -65,7 +64,6 @@ router.post('/signup', async (req, res) => {
   }
 });
 
-// 2. Login
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
@@ -83,7 +81,6 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// 3. Dashboard Data
 router.get('/dashboard-data', async (req, res) => {
   const { email } = req.query;
   if (!email) return res.status(400).json({ error: 'Email required' });
@@ -103,14 +100,13 @@ router.get('/dashboard-data', async (req, res) => {
     res.json({
       user: userRes.rows[0] || { credits: 0, free_trials: 5 },
       sites: sitesRes.rows,
-      crashes
+      crashes: crashes
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// 4. Add Site
 router.post('/add-site', async (req, res) => {
   const { site_name, email } = req.body;
   if (!site_name || !email) return res.status(400).json({ error: 'Site name and email required' });
@@ -127,7 +123,6 @@ router.post('/add-site', async (req, res) => {
   }
 });
 
-// 5. Toggle Auto-Heal
 router.post('/toggle-auto-heal', async (req, res) => {
   const { site_id, auto_heal } = req.body;
   try {
@@ -139,7 +134,6 @@ router.post('/toggle-auto-heal', async (req, res) => {
   }
 });
 
-// 6. Delete Site
 router.delete('/sites/:id', async (req, res) => {
   const { id } = req.params;
   try {
@@ -150,7 +144,6 @@ router.delete('/sites/:id', async (req, res) => {
   }
 });
 
-// 7. Ingest Crash + Auto-Heal
 router.post('/ingest', async (req, res) => {
   const { guard_key, error_type, message, page_url, snapshot } = req.body;
   try {
@@ -203,7 +196,6 @@ router.post('/ingest', async (req, res) => {
   }
 });
 
-// 8. Delete Crash
 router.delete('/crashes/:id', async (req, res) => {
   const { id } = req.params;
   try {
@@ -214,7 +206,6 @@ router.delete('/crashes/:id', async (req, res) => {
   }
 });
 
-// 9. Generate AI Fix
 router.post('/generate-fix/:id', async (req, res) => {
   const { id } = req.params;
   try {
@@ -230,7 +221,6 @@ router.post('/generate-fix/:id', async (req, res) => {
   }
 });
 
-// 10. Push Live Patch + Save History
 router.post('/push-patch', async (req, res) => {
   const { guard_key, patch_code } = req.body;
   try {
@@ -247,7 +237,6 @@ router.post('/push-patch', async (req, res) => {
   }
 });
 
-// 11. Fetch Patch History
 router.get('/patch-history', async (req, res) => {
   const { guard_key } = req.query;
   if (!guard_key) return res.status(400).json({ error: 'guard_key required' });
@@ -257,4 +246,11 @@ router.get('/patch-history', async (req, res) => {
       'SELECT * FROM patch_history WHERE guard_key = $1 ORDER BY created_at DESC LIMIT 30',
       [guard_key]
     );
+    res.json({ history: historyRes.rows });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/rollback-patch', async (req, res) => {
       
