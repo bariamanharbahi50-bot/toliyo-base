@@ -53,10 +53,12 @@
       <h3 style="margin-bottom:12px;">⚡ Live Time-Machine Editor</h3>
       <input type="text" id="activeGuardKey" placeholder="Select a website above to load Guard Key">
       <textarea id="patchEditor" rows="4" placeholder="Paste AI Patch or write custom JS healing code here..."></textarea>
-      <div style="display:flex;gap:12px;">
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="pushPatch()">Push Live Patch</button>
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="simulateCrash()">🧪 Simulate Crash</button>
-      </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="pushPatch()">Push Live Patch</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="copyPatch(this)">Copy Patch</button>
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="simulateCrash()">Simulate Crash</button>
+              </div>
+      
     </div>
 
     <div class="card" style="margin-bottom:24px;">
