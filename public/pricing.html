@@ -89,18 +89,20 @@
         return;
       }
 
-      const links = {
-        "pro-usd": "https://dodopayments.com",
-        "pro-inr": "https://dodopayments.com",
-        "5-usd": "https://dodopayments.com",
-        "5-inr": "https://dodopayments.com"
-      };
+              const links = {
+          "pro-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttkbnDVvgZpwGsvSlTG?quantity=1",
+          "pro-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtPA2giWzZVKOnzC0bjc?quantity=1",
+          "5-usd": "https://test.checkout.dodopayments.com/buy/pdt_0NttYq5FU1CHyTaBhf53Y?quantity=1",
+          "5-inr": "https://test.checkout.dodopayments.com/buy/pdt_0NtXw1JMv6RWaC0wfKOoH?quantity=1"
+        };
 
-      const url = links[pack];
-      if (!url) return;
+        const url = links[pack];
+        if (!url) return;
 
-      const cleanEmail = encodeURIComponent(currentEmail);
-      window.location.href = url + '&email=' + cleanEmail + '&metadata_email=' + cleanEmail;
+        const cleanEmail = encodeURIComponent(currentEmail);
+        const separator = url.includes('?') ? '&' : '?';
+        window.location.href = url + separator + 'email=' + cleanEmail + '&metadata_email=' + cleanEmail;
+      
     }
   </script>
 </body>
