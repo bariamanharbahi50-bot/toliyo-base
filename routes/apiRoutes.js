@@ -253,4 +253,5 @@ router.get('/patch-history', async (req, res) => {
 });
 
 router.post('/rollback-patch', async (req, res) => {
-      
+  const { patch_id, guard_key } = req.body;
+                                        
