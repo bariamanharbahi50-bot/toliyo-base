@@ -136,10 +136,12 @@
         if (data.user) {
           document.getElementById('trialsCount').innerText = data.user.free_trials ?? 0;
           document.getElementById('creditsCount').innerText = data.user.credits ?? 0;
-        }
+        }                '<button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="copyScriptTag(\'' + s.guard_key + '\', this)">Copy Script</button>' +
+          
 
         const sDiv = document.getElementById('sitesList');
-        if (data.sites && data.sites.length > 0) {
+        if (data.sites && data.sites.length > 0) {                          
+          
           sDiv.innerHTML = data.sites.map(function(s) {
             const isHealed = Boolean(s.auto_heal);
             return '<div style="background:#0f172a;padding:12px;border-radius:8px;margin-bottom:8px;">' +
