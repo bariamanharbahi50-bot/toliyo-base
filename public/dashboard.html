@@ -90,6 +90,14 @@
         setTimeout(function() { btn.innerText = oldText; }, 1500);
       });
     }
+        function copyScriptTag(key, btn) {
+      const code = '<script src="' + API_BASE + '/guard.js" data-key="' + key + '"><\/script>';
+      navigator.clipboard.writeText(code).then(function() {
+        const oldText = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(function() { btn.innerText = oldText; }, 1500);
+      });
+        }
     
     function getUserEmail() {
       const raw = localStorage.getItem('toliyo_user');
