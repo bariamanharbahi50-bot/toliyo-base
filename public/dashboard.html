@@ -149,7 +149,9 @@
                 '<strong>' + s.site_name + '</strong>' +
                 '<div style="display:flex;gap:6px;">' +
                   '<button type="button" class="btn" style="padding:4px 10px;font-size:12px;background:' + (isHealed ? '#22c55e' : '#64748b') + ';color:#fff;" onclick="toggleAutoHeal(' + s.id + ', ' + (!isHealed) + ')">' + (isHealed ? 'Auto-Heal: ON' : 'Auto-Heal: OFF') + '</button>' +
-                  '<button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="document.getElementById(\'activeGuardKey\').value=\'' + s.guard_key + '\'">Select Key</button>' +
+                  '<button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="document.getElementById(\'activeGuardKey\').value=\'' + s.guard_key + '\'">Select Key</button>' +                  
+                              '<button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="copyScriptTag(\'' + s.guard_key + '\', this)">Copy Script</button>' +
+              
                   '<button type="button" class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="deleteSite(' + s.id + ')">Delete</button>' +
                 '</div>' +
               '</div>' +
