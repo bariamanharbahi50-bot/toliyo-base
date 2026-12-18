@@ -23,11 +23,12 @@ app.get('/guard.js', async (req, res) => {
       if (site.rows.length > 0) livePatch = site.rows[0].live_patch_code || '';
     }
   } catch (e) { console.error("Patch fetch error:", e.message); }
-  const SERVER = req.protocol + '://' + req.get('host');
+
   res.send(`
     (function() {
-      const GUARD_KEY = "${key}";
-      const SERVER = "${SERVER}";
+      const scriptEl = document.currentScript;
+      const GUARD_KEY = "${key}" || (scriptEl ? scriptEl.getAttribute("data-key") : "");
+      const SERVER = "https://toliyoguard.com";
 
       function getSmartType(defaultType, msg, file) {
         const text = (String(msg) + " " + String(file)).toLowerCase();
@@ -84,7 +85,7 @@ app.get('/guard.js', async (req, res) => {
         }
       };
 
-      console.log("🛡️ TOLIYO Self-Healing Guard Active (Multi-Platform)");
+      console.log("🛡️ TOLIYO GUARD Active | Key:", GUARD_KEY);
       try { ${livePatch} } catch (patchErr) { reportCrash("HOT_PATCH_ERROR", patchErr.message, {}); }
     })();
   `);
@@ -101,5 +102,5 @@ app.get('/history', (req, res) => {
 app.use('/api', apiRoutes);
 
 const PORT = process.env.PORT || 3000;
-
 app.listen(PORT, () => console.log(`🛡️ TOLIYO GUARD Server running on port ${PORT}`));
+
