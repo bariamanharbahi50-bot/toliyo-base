@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,32 +7,30 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-
   <nav class="navbar" style="position:static;">
-    <a href="/" class="logo">🛡️ TOLIYO GUARD</a>
-    <div class="nav-links">
-      <a href="/">Home</a>
+    <a href="/index.html" class="logo">🛡️ TOLIYO GUARD</a>
+    <div class="nav-links" style="flex-wrap:wrap;">
+      <a href="/index.html">Home</a>
       <a href="/pricing.html">Pricing</a>
       <a href="/docs.html">How It Works</a>
-      <a href="/dashboard">Dashboard</a>
-      <a href="/history.html" class="active" style="color:#38bdf8;">⏪ Patch History</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/history.html" class="active" style="color:#38bdf8;">Patch History</a>
       <button class="btn btn-outline" onclick="logout()">Logout</button>
     </div>
   </nav>
 
   <div class="container">
     <div class="card" style="margin-bottom:16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
         <div>
-          <h2 style="margin:0;color:#38bdf8;">⏪ Patch History & Rollback</h2>
-          <small style="color:#94a3b8;">View previous live patches and rollback or disable them in one click</small>
+          <h2 style="margin:0; color:#38bdf8;">⏪ Patch History &amp; Rollback</h2>
+          <p style="color:#94a3b8; font-size:13px; margin:4px 0 0;">View previous live patches, copy, delete, or rollback in one click</p>
         </div>
-        <button class="btn btn-danger" style="padding:8px 14px;font-size:13px;" onclick="disableActivePatch()">🛑 Disable All Live Patches</button>
+        <button class="btn btn-danger" style="padding:8px 14px; font-size:13px;" onclick="disableActivePatch()">🛑 Disable All Live Patches</button>
       </div>
-
-      <label style="display:block;color:#94a3b8;margin-bottom:6px;font-size:13px;">Select Website:</label>
-      <select id="siteSelect" onchange="loadHistory()" style="width:100%;padding:10px;background:#070b14;color:#fff;border:1px solid #334155;border-radius:8px;">
-        <option value="">-- Loading your websites... --</option>
+      <label style="display:block; color:#94a3b8; margin-bottom:6px; font-size:12px;">Select Website:</label>
+      <select id="siteSelect" onchange="loadHistory()" style="width:100%; padding:10px; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:6px;">
+        <option value="">Loading your websites...</option>
       </select>
     </div>
 
@@ -49,12 +46,31 @@
 
   <script>
     const API_BASE = window.location.origin;
-    const userEmail = localStorage.getItem('toliyo_user');
-    if (!userEmail) window.location.href = '/';
+    const rawUser = localStorage.getItem('toliyo_user');
+    let userEmail = '';
+    if (rawUser) {
+      try { userEmail = JSON.parse(rawUser).email || rawUser; } catch (e) { userEmail = rawUser; }
+    }
+    if (!userEmail) window.location.href = '/index.html';
 
     function logout() {
       localStorage.removeItem('toliyo_user');
-      window.location.href = '/';
+      window.location.href = '/index.html';
+    }
+
+    function copyPatchCode(id, btn) {
+      const text = document.getElementById('patch-code-' + id).innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        const old = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(function() { btn.innerText = old; }, 1500);
+      });
+    }
+
+    async function deleteSinglePatch(patchId) {
+      if (!confirm('Are you sure you want to delete this patch record?')) return;
+      await fetch(API_BASE + '/api/patch-history/' + patchId, { method: 'DELETE' });
+      loadHistory();
     }
 
     async function loadWebsites() {
@@ -62,11 +78,10 @@
         const res = await fetch(API_BASE + '/api/dashboard-data?email=' + encodeURIComponent(userEmail));
         const data = await res.json();
         const select = document.getElementById('siteSelect');
-
         if (data.sites && data.sites.length > 0) {
-          select.innerHTML = data.sites.map(s =>
-            `<option value="${s.guard_key}">${s.site_name} (${s.guard_key})</option>`
-          ).join('');
+          select.innerHTML = data.sites.map(function(s) {
+            return '<option value="' + s.guard_key + '">' + s.site_name + ' (' + s.guard_key + ')</option>';
+          }).join('');
           loadHistory();
         } else {
           select.innerHTML = '<option value="">No websites found</option>';
@@ -80,38 +95,31 @@
     async function loadHistory() {
       const guardKey = document.getElementById('siteSelect').value;
       if (!guardKey) return;
-
       const listDiv = document.getElementById('historyList');
       listDiv.innerHTML = 'Loading patch history...';
-
       try {
         const res = await fetch(API_BASE + '/api/patch-history?guard_key=' + encodeURIComponent(guardKey));
         const data = await res.json();
-
         if (data.history && data.history.length > 0) {
-          listDiv.innerHTML = data.history.map(item => {
+          listDiv.innerHTML = data.history.map(function(item) {
             const dateStr = new Date(item.created_at).toLocaleString();
-            const activeBadge = item.is_active
-              ? '<span style="background:#065f46;color:#34d399;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;">🟢 LIVE ACTIVE</span>'
-              : '<span style="background:#1e293b;color:#94a3b8;padding:3px 10px;border-radius:12px;font-size:12px;">⚪ Inactive</span>';
-
-            const actionBtn = item.is_active
+            const statusBadge = item.is_active
+              ? '<span style="background:#065f46; color:#34d399; padding:3px 10px; border-radius:12px; font-size:12px;">🟢 LIVE ACTIVE</span>'
+              : '<span style="background:#1e293b; color:#94a3b8; padding:3px 10px; border-radius:12px; font-size:12px;">⚪ Inactive</span>';
+            const rollbackBtn = item.is_active
               ? ''
-              : `<button class="btn btn-primary" style="padding:5px 12px;font-size:12px;" onclick="rollbackToPatch(${item.id})">⏪ Rollback to This</button>`;
-
-            return `
-              <div style="background:#070b14;padding:14px;border-radius:8px;margin-bottom:12px;border:1px solid ${item.is_active ? '#22c55e' : '#1e293b'};">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-                  <div>
-                    ${activeBadge}
-                    <span style="margin-left:8px;font-size:12px;color:#38bdf8;">[${item.source}]</span>
-                    <span style="margin-left:8px;font-size:12px;color:#64748b;">${dateStr}</span>
-                  </div>
-                  ${actionBtn}
-                </div>
-                <pre style="font-size:12px;color:#e2e8f0;background:#0b1120;padding:10px;border-radius:6px;white-space:pre-wrap;overflow-x:auto;">${item.patch_code}</pre>
-              </div>
-            `;
+              : '<button class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="rollbackToPatch(' + item.id + ')">⏪ Rollback</button>';
+            return '<div style="background:#020617; padding:14px; border-radius:8px; margin-bottom:12px; border:1px solid #1e293b;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+                '<div>' + statusBadge + ' <span style="margin-left:8px; font-size:12px; color:#64748b;">' + dateStr + '</span></div>' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                  rollbackBtn +
+                  '<button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="copyPatchCode(' + item.id + ', this)">📋 Copy</button>' +
+                  '<button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteSinglePatch(' + item.id + ')">🗑️ Delete</button>' +
+                '</div>' +
+              '</div>' +
+              '<pre id="patch-code-' + item.id + '" style="font-size:12px; color:#e2e8f0; background:#0f172a; padding:10px; border-radius:6px; white-space:pre-wrap; margin-top:10px;">' + item.patch_code + '</pre>' +
+            '</div>';
           }).join('');
         } else {
           listDiv.innerHTML = 'No patch history found for this website yet.';
@@ -124,13 +132,12 @@
     async function rollbackToPatch(patchId) {
       const guardKey = document.getElementById('siteSelect').value;
       if (!confirm('Are you sure you want to rollback and activate this patch?')) return;
-
       await fetch(API_BASE + '/api/rollback-patch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ patch_id: patchId, guard_key: guardKey })
       });
-      alert('⏪ Rollback successful! This patch is now live.');
+      alert('✅ Rollback successful! This patch is now live.');
       loadHistory();
     }
 
@@ -138,7 +145,6 @@
       const guardKey = document.getElementById('siteSelect').value;
       if (!guardKey) return;
       if (!confirm('Disable all live patches for this website?')) return;
-
       await fetch(API_BASE + '/api/disable-patch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -151,4 +157,4 @@
     loadWebsites();
   </script>
 </body>
-      </html>
+</html>
