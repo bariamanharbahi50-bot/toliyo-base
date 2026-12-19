@@ -29,11 +29,11 @@
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px;">
           <div style="background:#0f172a; padding:12px 20px; border-radius:8px;">
-            <div style="small; color:#94a3b8;">24h Free Trials</div>
+            <div style="font-size:12px; color:#94a3b8;">24h Free Trials</div>
             <div id="freeTrialsCount" style="font-size:1.5rem; font-weight:bold; color:#22c55e;">0</div>
           </div>
           <div style="background:#0f172a; padding:12px 20px; border-radius:8px;">
-            <div style="small; color:#94a3b8;">Paid Credits</div>
+            <div style="font-size:12px; color:#94a3b8;">Paid Credits</div>
             <div id="creditsCount" style="font-size:1.5rem; font-weight:bold; color:#38bdf8;">0</div>
           </div>
           <a href="/pricing.html" class="btn btn-primary">+ Buy Credits</a>
@@ -89,19 +89,19 @@
     function copyPatch(btn) {
       const text = document.getElementById('patchEditor').value;
       if (!text.trim()) return alert('Patch editor is empty!');
-      navigator.clipboard.writeText(text).then(() => {
+      navigator.clipboard.writeText(text).then(function() {
         const oldText = btn.innerText;
         btn.innerText = 'Copied!';
-        setTimeout(() => { btn.innerText = oldText; }, 1500);
+        setTimeout(function() { btn.innerText = oldText; }, 1500);
       });
     }
 
     function copyScriptTag(key, btn) {
       const code = '<script src="' + PUBLIC_DOMAIN + '/guard.js" data-key="' + key + '"><\/script>';
-      navigator.clipboard.writeText(code).then(() => {
+      navigator.clipboard.writeText(code).then(function() {
         const oldText = btn.innerText;
         btn.innerText = 'Copied!';
-        setTimeout(() => { btn.innerText = oldText; }, 1500);
+        setTimeout(function() { btn.innerText = oldText; }, 1500);
       });
     }
 
