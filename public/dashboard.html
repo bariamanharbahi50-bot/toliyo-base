@@ -199,4 +199,89 @@
       await fetch(API_BASE + '/api/toggle-auto-heal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-    
+           body: JSON.stringify({ site_id: siteId, auto_heal: newState })
+      });
+      loadDashboard();
+    }
+
+    async function addSite() {
+      const siteName = document.getElementById('siteName').value.trim();
+      if (!siteName) return alert('Enter website URL');
+      await fetch(API_BASE + '/api/add-site', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ site_name: siteName, email: userEmail })
+      });
+      document.getElementById('siteName').value = '';
+      loadDashboard();
+    }
+
+    async function deleteSite(id) {
+      await fetch(API_BASE + '/api/sites/' + id, { method: 'DELETE' });
+      loadDashboard();
+    }
+
+    async function generateFix(id) {
+      await fetch(API_BASE + '/api/generate-fix/' + id, { method: 'POST' });
+      loadDashboard();
+    }
+
+    async function deleteCrash(id) {
+      await fetch(API_BASE + '/api/crashes/' + id, { method: 'DELETE' });
+      loadDashboard();
+    }
+
+    async function pushPatch() {
+      const guard_key = document.getElementById('activeGuardKey').value.trim();
+      const patch_code = document.getElementById('patchEditor').value;
+      if (!guard_key) return alert('Select a website Guard Key first');
+      await fetch(API_BASE + '/api/push-patch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guard_key: guard_key, patch_code: patch_code })
+      });
+      alert('Live Patch Pushed Successfully!');
+    }
+
+    async function simulateCrash(btn) {
+      const guard_key = document.getElementById('activeGuardKey').value.trim();
+      if (!guard_key) return alert('पहले ऊपर Connect a Website से कोई वेबसाइट जोड़ें और Select Key दबाएँ!');
+      if (btn) btn.innerText = 'Sending...';
+      try {
+        const res = await fetch(API_BASE + '/api/ingest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            guard_key: guard_key,
+            error_type: 'TEST_RUNTIME_ERROR',
+            message: 'Cannot read properties of undefined (reading user)',
+            page_url: window.location.origin
+          })
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          alert('Error: ' + (result.error || 'Guard Key मान्य नहीं है या क्रेडिट खत्म हैं'));
+        }
+        await loadDashboard();
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      } finally {
+        if (btn) btn.innerText = 'Simulate Crash';
+      }
+    }
+
+    async function deleteAccount() {
+      if (!confirm('Are you sure you want to permanently delete your account?')) return;
+      await fetch(API_BASE + '/api/delete-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: userEmail })
+      });
+      logout();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
+
