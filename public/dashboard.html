@@ -22,15 +22,19 @@
 
   <div class="container">
     <div class="card" style="margin-bottom:24px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
         <div>
-          <small style="color:#94a3b8;">Logged In Account</small>
-          <h2 id="userEmailDisplay" style="margin:0;word-break:break-all;">Loading...</h2>
+          <small style="color:#94a3b8;">Logged in User</small>
+          <h3 id="userEmailDisplay" style="margin:0; word-break:break-all;">Loading...</h3>
         </div>
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-          <div style="display:flex;gap:20px;background:#0f172a;padding:12px 20px;border-radius:10px;">
-            <div><small style="color:#94a3b8;">24h Free Trials</small><div style="font-size:18px;font-weight:bold;color:#22c55e;"><span id="trialsCount">0</span></div></div>
-            <div><small style="color:#94a3b8;">Paid Credits</small><div style="font-size:18px;font-weight:bold;color:#38bdf8;"><span id="creditsCount">0</span> Credits</div></div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px;">
+          <div style="background:#0f172a; padding:12px 20px; border-radius:8px;">
+            <div style="small; color:#94a3b8;">24h Free Trials</div>
+            <div id="freeTrialsCount" style="font-size:1.5rem; font-weight:bold; color:#22c55e;">0</div>
+          </div>
+          <div style="background:#0f172a; padding:12px 20px; border-radius:8px;">
+            <div style="small; color:#94a3b8;">Paid Credits</div>
+            <div id="creditsCount" style="font-size:1.5rem; font-weight:bold; color:#38bdf8;">0</div>
           </div>
           <a href="/pricing.html" class="btn btn-primary">+ Buy Credits</a>
           <button type="button" class="btn btn-outline" onclick="logout()">Logout</button>
@@ -45,7 +49,7 @@
     </div>
 
     <div class="card" style="margin-bottom:24px;">
-      <h3 style="margin-bottom:16px;">🛡️ Protected Websites</h3>
+      <h3 style="margin-bottom:12px;">🛡️ Protected Websites</h3>
       <div id="sitesList" style="color:#94a3b8;">Loading...</div>
     </div>
 
@@ -53,24 +57,23 @@
       <h3 style="margin-bottom:12px;">⚡ Live Time-Machine Editor</h3>
       <input type="text" id="activeGuardKey" placeholder="Select a website above to load Guard Key">
       <textarea id="patchEditor" rows="4" placeholder="Paste AI Patch or write custom JS healing code here..."></textarea>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" style="flex:1;" onclick="pushPatch()">Push Live Patch</button>
-          <button type="button" class="btn btn-outline" style="flex:1;" onclick="copyPatch(this)">Copy Patch</button>
-          <button type="button" class="btn btn-outline" style="flex:1;" onclick="simulateCrash()">Simulate Crash</button>
-              </div>
-      
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="pushPatch()">Push Live Patch</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="copyPatch(this)">Copy Patch</button>
+        <button type="button" id="simBtn" class="btn btn-outline" style="flex:1;" onclick="simulateCrash(this)">Simulate Crash</button>
+      </div>
     </div>
 
     <div class="card" style="margin-bottom:24px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
         <h3 style="margin:0;">🚨 Recorded Crash Snapshots</h3>
-        <button type="button" class="btn btn-outline" onclick="loadDashboard()">↻ Refresh</button>
+        <button type="button" id="refBtn" class="btn btn-outline" onclick="loadDashboard(this)">↻ Refresh</button>
       </div>
       <div id="crashList" style="color:#94a3b8;">Loading...</div>
     </div>
 
     <div class="card" style="border-color:#ef4444;">
-      <h3 style="color:#ef4444;margin-bottom:8px;">⚠️ Danger Zone</h3>
+      <h3 style="color:#ef4444; margin-bottom:8px;">⚠️ Danger Zone</h3>
       <button type="button" class="btn btn-danger" onclick="deleteAccount()">Delete My Account Permanently</button>
     </div>
   </div>
@@ -81,30 +84,33 @@
 
   <script>
     const API_BASE = window.location.origin;
+    const PUBLIC_DOMAIN = "https://toliyoguard.com";
+
     function copyPatch(btn) {
-      const patchText = document.getElementById('patchEditor').value;
-      if (!patchText.trim()) return alert('Patch editor is empty!');
-      navigator.clipboard.writeText(patchText).then(function() {
+      const text = document.getElementById('patchEditor').value;
+      if (!text.trim()) return alert('Patch editor is empty!');
+      navigator.clipboard.writeText(text).then(() => {
         const oldText = btn.innerText;
         btn.innerText = 'Copied!';
-        setTimeout(function() { btn.innerText = oldText; }, 1500);
+        setTimeout(() => { btn.innerText = oldText; }, 1500);
       });
     }
-        function copyScriptTag(key, btn) {
-      const code = '<script src="' + API_BASE + '/guard.js" data-key="' + key + '"><\/script>';
-      navigator.clipboard.writeText(code).then(function() {
+
+    function copyScriptTag(key, btn) {
+      const code = '<script src="' + PUBLIC_DOMAIN + '/guard.js" data-key="' + key + '"><\/script>';
+      navigator.clipboard.writeText(code).then(() => {
         const oldText = btn.innerText;
         btn.innerText = 'Copied!';
-        setTimeout(function() { btn.innerText = oldText; }, 1500);
+        setTimeout(() => { btn.innerText = oldText; }, 1500);
       });
-        }
-    
+    }
+
     function getUserEmail() {
       const raw = localStorage.getItem('toliyo_user');
       if (!raw) return '';
       try {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.email) return parsed.email.trim();
+        if (parsed && parsed.email) return parsed.email;
       } catch (e) {}
       return raw.trim();
     }
@@ -128,34 +134,32 @@
       editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    async function loadDashboard() {
+    async function loadDashboard(btn) {
       if (!userEmail) return;
+      if (btn) btn.innerText = '↻ Loading...';
       try {
         const res = await fetch(API_BASE + '/api/dashboard-data?email=' + encodeURIComponent(userEmail));
         const data = await res.json();
         if (data.user) {
-          document.getElementById('trialsCount').innerText = data.user.free_trials ?? 0;
+          document.getElementById('freeTrialsCount').innerText = data.user.free_trials ?? 0;
           document.getElementById('creditsCount').innerText = data.user.credits ?? 0;
-        }             
-          
+        }
 
         const sDiv = document.getElementById('sitesList');
-        if (data.sites && data.sites.length > 0) {                          
-          
+        if (data.sites && data.sites.length > 0) {
           sDiv.innerHTML = data.sites.map(function(s) {
-            const isHealed = Boolean(s.auto_heal);
-            return '<div style="background:#0f172a;padding:12px;border-radius:8px;margin-bottom:8px;">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            const isAuto = Boolean(s.auto_heal);
+            return '<div style="background:#0f172a; padding:16px; border-radius:8px; margin-bottom:12px;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
                 '<strong>' + s.site_name + '</strong>' +
-                '<div style="display:flex;gap:6px;">' +
-                  '<button type="button" class="btn" style="padding:4px 10px;font-size:12px;background:' + (isHealed ? '#22c55e' : '#64748b') + ';color:#fff;" onclick="toggleAutoHeal(' + s.id + ', ' + (!isHealed) + ')">' + (isHealed ? 'Auto-Heal: ON' : 'Auto-Heal: OFF') + '</button>' +
-                  '<button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="document.getElementById(\'activeGuardKey\').value=\'' + s.guard_key + '\'">Select Key</button>' +                  
-                              '<button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="copyScriptTag(\'' + s.guard_key + '\', this)">Copy Script</button>' +
-              
-                  '<button type="button" class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="deleteSite(' + s.id + ')">Delete</button>' +
+                '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                  '<button type="button" class="btn" style="padding:4px 10px; font-size:12px; background:' + (isAuto ? '#22c55e' : '#334155') + '; color:#fff;" onclick="toggleAutoHeal(' + s.id + ', ' + (!isAuto) + ')">Auto-Heal: ' + (isAuto ? 'ON' : 'OFF') + '</button>' +
+                  '<button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:12px;" onclick="document.getElementById(\'activeGuardKey\').value=\'' + s.guard_key + '\'">Select Key</button>' +
+                  '<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="copyScriptTag(\'' + s.guard_key + '\', this)">Copy Script</button>' +
+                  '<button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteSite(' + s.id + ')">Delete</button>' +
                 '</div>' +
               '</div>' +
-              '<div style="font-size:11px;color:#38bdf8;margin-top:6px;word-break:break-all;">&lt;script src="' + API_BASE + '/guard.js" data-key="' + s.guard_key + '"&gt;&lt;/script&gt;</div>' +
+              '<div style="font-size:12px; color:#38bdf8; margin-top:8px; word-break:break-all;">&lt;script src="' + PUBLIC_DOMAIN + '/guard.js" data-key="' + s.guard_key + '"&gt;&lt;/script&gt;</div>' +
             '</div>';
           }).join('');
         } else {
@@ -166,16 +170,17 @@
         if (data.crashes && data.crashes.length > 0) {
           cDiv.innerHTML = data.crashes.map(function(c) {
             const patchHtml = c.ai_patch
-              ? '<pre id="ai-code-' + c.id + '" style="font-size:11px;color:#22c55e;white-space:pre-wrap;margin-top:8px;">' + c.ai_patch + '</pre><button type="button" class="btn btn-outline" style="padding:2px 8px;font-size:11px;margin-top:4px;" onclick="movePatchToEditor(' + c.id + ')">Copy to Editor</button>'
+              ? '<pre id="ai-code-' + c.id + '" style="font-size:12px; color:#22c55e; white-space:pre-wrap; margin:8px 0;">' + c.ai_patch + '</pre>'
               : '';
-            return '<div style="background:#0f172a;padding:12px;border-radius:8px;margin-bottom:8px;">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-                '<strong style="color:#ef4444;">' + c.message + '</strong>' +
-                '<div style="display:flex;gap:6px;">' +
-                  '<button type="button" class="btn btn-accent" style="padding:4px 10px;font-size:12px;" onclick="generateFix(' + c.id + ')">AI Heal</button>' +
-                  '<button type="button" class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="deleteCrash(' + c.id + ')">Delete</button>' +
+            return '<div style="background:#0f172a; padding:16px; border-radius:8px; margin-bottom:12px;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                '<span style="color:#ef4444; font-weight:bold;">' + (c.error_type || 'ERROR') + '</span>' +
+                '<div style="display:flex; gap:8px;">' +
+                  '<button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:12px;" onclick="generateFix(' + c.id + ')">AI Heal</button>' +
+                  '<button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteCrash(' + c.id + ')">Delete</button>' +
                 '</div>' +
               '</div>' +
+              '<p style="margin:8px 0; font-size:13px;">' + c.message + '</p>' +
               patchHtml +
             '</div>';
           }).join('');
@@ -185,6 +190,8 @@
       } catch (e) {
         document.getElementById('sitesList').innerHTML = 'Click Refresh to load.';
         document.getElementById('crashList').innerHTML = 'No crashes loaded.';
+      } finally {
+        if (btn) btn.innerText = '↻ Refresh';
       }
     }
 
@@ -192,80 +199,4 @@
       await fetch(API_BASE + '/api/toggle-auto-heal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ site_id: siteId, auto_heal: newState })
-      });
-      loadDashboard();
-    }
-
-    async function addSite() {
-      const site_name = document.getElementById('siteName').value.trim();
-      if (!site_name) return alert('Enter website URL');
-      await fetch(API_BASE + '/api/add-site', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ site_name: site_name, email: userEmail })
-      });
-      document.getElementById('siteName').value = '';
-      loadDashboard();
-    }
-
-    async function deleteSite(id) {
-      await fetch(API_BASE + '/api/sites/' + id, { method: 'DELETE' });
-      loadDashboard();
-    }
-
-    async function generateFix(id) {
-      await fetch(API_BASE + '/api/generate-fix/' + id, { method: 'POST' });
-      loadDashboard();
-    }
-
-    async function deleteCrash(id) {
-      await fetch(API_BASE + '/api/crashes/' + id, { method: 'DELETE' });
-      loadDashboard();
-    }
-
-        async function pushPatch() {
-      const guard_key = document.getElementById('activeGuardKey').value.trim();
-      const patch_code = document.getElementById('patchEditor').value;
-      if (!guard_key) return alert('Select a website Guard Key first');
-      await fetch(API_BASE + '/api/push-patch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guard_key: guard_key, patch_code: patch_code })
-      });
-      alert('Live Patch Pushed Successfully!');
-      loadDashboard();
-    }
-
-    async function simulateCrash() {
-      const guard_key = document.getElementById('activeGuardKey').value.trim();
-      if (!guard_key) return alert('Select a website Guard Key first');
-      await fetch(API_BASE + '/api/report-crash', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          guard_key: guard_key,
-          error_type: 'TypeError',
-          message: 'Cannot read properties of undefined (reading user)',
-          page_url: window.location.origin
-        })
-      });
-      loadDashboard();
-    }
-
-    async function deleteAccount() {
-      if (!confirm('Are you sure you want to permanently delete your account?')) return;
-      await fetch(API_BASE + '/api/delete-account', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: userEmail })
-      });
-      logout();
-    }
-
-    loadDashboard();
-  </script>
-</body>
-</html>
-
     
