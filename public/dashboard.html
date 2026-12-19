@@ -57,9 +57,10 @@
       <h3 style="margin-bottom:12px;">⚡ Live Time-Machine Editor</h3>
       <input type="text" id="activeGuardKey" placeholder="Select a website above to load Guard Key">
       <textarea id="patchEditor" rows="4" placeholder="Paste AI Patch or write custom JS healing code here..."></textarea>
-      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" style="flex:1;" onclick="pushPatch()">Push Live Patch</button>
         <button type="button" class="btn btn-outline" style="flex:1;" onclick="copyPatch(this)">Copy Patch</button>
+        <button type="button" class="btn btn-danger" style="flex:1;" onclick="clearEditor()">Clear Box</button>
         <button type="button" id="simBtn" class="btn btn-outline" style="flex:1;" onclick="simulateCrash(this)">Simulate Crash</button>
       </div>
     </div>
@@ -81,10 +82,13 @@
   <footer>
     <p>© 2026 TOLIYO GUARD. All rights reserved.</p>
   </footer>
-
-  <script>
+    <script>
     const API_BASE = window.location.origin;
     const PUBLIC_DOMAIN = "https://toliyoguard.com";
+
+    function clearEditor() {
+      document.getElementById('patchEditor').value = '';
+    }
 
     function copyPatch(btn) {
       const text = document.getElementById('patchEditor').value;
@@ -96,8 +100,24 @@
       });
     }
 
+    function copySingleAiCode(id, btn) {
+      const text = document.getElementById('ai-code-' + id).innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        const oldText = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(function() { btn.innerText = oldText; }, 1500);
+      });
+    }
+
+    function movePatchToEditor(id) {
+      const text = document.getElementById('ai-code-' + id).innerText;
+      const editor = document.getElementById('patchEditor');
+      editor.value = text;
+      editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     function copyScriptTag(key, btn) {
-      const code = '<script src="' + PUBLIC_DOMAIN + '/guard.js" data-key="' + key + '"><\/script>';
+      const code = '<script src="' + PUBLIC_DOMAIN + '/guard.js" data-key="' + key + '"></' + 'script>';
       navigator.clipboard.writeText(code).then(function() {
         const oldText = btn.innerText;
         btn.innerText = 'Copied!';
@@ -125,13 +145,6 @@
     function logout() {
       localStorage.removeItem('toliyo_user');
       window.location.href = '/index.html';
-    }
-
-    function movePatchToEditor(id) {
-      const text = document.getElementById('ai-code-' + id).innerText;
-      const editor = document.getElementById('patchEditor');
-      editor.value = text;
-      editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function loadDashboard(btn) {
@@ -170,7 +183,11 @@
         if (data.crashes && data.crashes.length > 0) {
           cDiv.innerHTML = data.crashes.map(function(c) {
             const patchHtml = c.ai_patch
-              ? '<pre id="ai-code-' + c.id + '" style="font-size:12px; color:#22c55e; white-space:pre-wrap; margin:8px 0;">' + c.ai_patch + '</pre>'
+              ? '<pre id="ai-code-' + c.id + '" style="font-size:12px; color:#22c55e; white-space:pre-wrap; margin:8px 0; background:#020617; padding:10px; border-radius:6px;">' + c.ai_patch + '</pre>' +
+                '<div style="display:flex; gap:8px; margin-top:6px;">' +
+                  '<button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:12px;" onclick="movePatchToEditor(' + c.id + ')">⬆️ Send to Editor</button>' +
+                  '<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="copySingleAiCode(' + c.id + ', this)">📋 Copy Code</button>' +
+                '</div>'
               : '';
             return '<div style="background:#0f172a; padding:16px; border-radius:8px; margin-bottom:12px;">' +
               '<div style="display:flex; justify-content:space-between; align-items:center;">' +
@@ -199,7 +216,7 @@
       await fetch(API_BASE + '/api/toggle-auto-heal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-           body: JSON.stringify({ site_id: siteId, auto_heal: newState })
+        body: JSON.stringify({ site_id: siteId, auto_heal: newState })
       });
       loadDashboard();
     }
@@ -245,10 +262,10 @@
 
     async function simulateCrash(btn) {
       const guard_key = document.getElementById('activeGuardKey').value.trim();
-      if (!guard_key) return alert('पहले ऊपर Connect a Website से कोई वेबसाइट जोड़ें और Select Key दबाएँ!');
+      if (!guard_key) return alert('Select a website Guard Key first!');
       if (btn) btn.innerText = 'Sending...';
       try {
-        const res = await fetch(API_BASE + '/api/ingest', {
+        await fetch(API_BASE + '/api/ingest', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -258,13 +275,7 @@
             page_url: window.location.origin
           })
         });
-        const result = await res.json();
-        if (!res.ok) {
-          alert('Error: ' + (result.error || 'Guard Key मान्य नहीं है या क्रेडिट खत्म हैं'));
-        }
         await loadDashboard();
-      } catch (err) {
-        alert('Network error: ' + err.message);
       } finally {
         if (btn) btn.innerText = 'Simulate Crash';
       }
@@ -284,4 +295,3 @@
   </script>
 </body>
 </html>
-
