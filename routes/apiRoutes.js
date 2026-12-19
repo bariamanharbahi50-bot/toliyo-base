@@ -214,6 +214,14 @@ router.post('/rollback-patch', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+router.delete('/patch-history/:id', async (req, res) => {
+  try {
+    await pool.query('DELETE FROM patch_history WHERE id = $1', [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 router.post('/delete-account', async (req, res) => {
   const clean = (req.body.email || '').trim();
