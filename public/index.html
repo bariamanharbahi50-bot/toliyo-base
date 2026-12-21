@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TOLIYO GUARD - Self-Healing Cloud Agent</title>
+  <title>TOLIYO GUARD - 24/7 AI Website Error Protection</title>
   <link rel="stylesheet" href="/css/style.css">
   <style>
     .step-card {
@@ -54,7 +54,7 @@
   <section class="container" style="padding-top: 2.5rem; max-width: 780px;">
     <div style="text-align: center; margin-bottom: 1.5rem;">
       <h1>🛡️ TOLIYO GUARD</h1>
-      <p style="color: var(--text-muted);">Self-Healing Cloud Agent: Instant AI Hot-Patching for HTML, WordPress, Shopify, React, Firebase & APIs</p>
+      <p style="color: var(--text-muted); font-size: 1.05rem;">24/7 Website Security Guard: Automatically Detect &amp; Fix Website Bugs with AI</p>
     </div>
 
     <div style="max-width: 520px; margin: 0 auto;">
@@ -86,9 +86,21 @@
       </div>
     </div>
 
-    <!-- Step-by-Step Guide (Same as docs.html) -->
+    <!-- Simple Explanation: What It Does & Who It Is For -->
     <div style="margin-top: 3rem;">
-      <div style="text-align: center; margin-bottom: 1.5rem;">
+      <div class="step-card" style="border-color: #38bdf8;">
+        <h3>💡 What is TOLIYO GUARD &amp; Who is it For?</h3>
+        <p style="color: #cbd5e1; font-size: 14.5px; margin-bottom: 10px;">
+          <strong>TOLIYO GUARD</strong> is an automated website monitoring and AI bug-fixing tool built for <strong>Website Owners, Online Store Owners (Shopify / WordPress), and Web Developers</strong>.
+        </p>
+        <ul>
+          <li><strong>What problem it solves:</strong> When a button breaks, a page crashes, or a script fails on your website, visitors leave and you lose sales.</li>
+          <li><strong>How it helps:</strong> TOLIYO GUARD watches your website 24/7, catches every error instantly, and gives you the exact AI-fixed code so you can repair your site in seconds without hiring an expensive developer.</li>
+        </ul>
+      </div>
+
+      <!-- Step-by-Step Guide -->
+      <div style="text-align: center; margin-top: 2.5rem; margin-bottom: 1.5rem;">
         <h2>🛡️ How to Use TOLIYO GUARD</h2>
         <p style="color: #94a3b8; font-size: 14px;">Follow these 4 simple steps to protect your website and fix errors automatically using AI.</p>
       </div>
@@ -118,7 +130,7 @@
         <h3>Step 3: Automatic 24/7 Error Detection</h3>
         <ul>
           <li>Once added, <strong>TOLIYO GUARD</strong> silently monitors your website in real time without slowing down page speed.</li>
-          <li>Whenever a visitor faces a JavaScript runtime crash, broken function, or failed API call, the system instantly logs the exact error details.</li>
+          <li>Whenever a visitor faces a broken function, crash, or failed API call, the system instantly logs the exact error details.</li>
         </ul>
       </div>
 
@@ -131,13 +143,13 @@
         </ol>
       </div>
 
-      <!-- Pricing Section -->
-      <h2 style="text-align: center; margin-top: 2.5rem; margin-bottom: 0.5rem;">Simple Prepaid Pricing</h2>
+      <!-- Pricing Section (Global USD + India INR) -->
+      <h2 style="text-align: center; margin-top: 2.5rem; margin-bottom: 0.5rem;">Simple Prepaid Pricing (Global &amp; India)</h2>
       <p style="text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 1.5rem;">Start with 5 free crash captures every 24 hours. No auto-renewal, credits never expire.</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
         <div class="card" style="padding: 20px; border-color: #334155;">
           <h3 style="margin-bottom: 6px;">Starter Pack</h3>
-          <p style="font-size: 1.5rem; font-weight: bold; color: #38bdf8; margin-bottom: 10px;">$12.00 <span style="font-size: 0.95rem; color: #94a3b8;">/ ₹549 INR</span></p>
+          <p style="font-size: 1.4rem; font-weight: bold; color: #38bdf8; margin-bottom: 10px;">$12.00 USD <span style="font-size: 0.95rem; color: #94a3b8;">(₹549 INR)</span></p>
           <ul style="font-size: 14px; color: #cbd5e1; padding-left: 18px; margin-bottom: 14px;">
             <li>5 AI Website Error Fix Credits</li>
             <li>One-time payment (No auto-renewal)</li>
@@ -147,7 +159,7 @@
         </div>
         <div class="card" style="padding: 20px; border-color: #38bdf8;">
           <h3 style="margin-bottom: 6px;">Pro Pack</h3>
-          <p style="font-size: 1.5rem; font-weight: bold; color: #38bdf8; margin-bottom: 10px;">$24.00 <span style="font-size: 0.95rem; color: #94a3b8;">/ ₹1099 INR</span></p>
+          <p style="font-size: 1.4rem; font-weight: bold; color: #38bdf8; margin-bottom: 10px;">$24.00 USD <span style="font-size: 0.95rem; color: #94a3b8;">(₹1099 INR)</span></p>
           <ul style="font-size: 14px; color: #cbd5e1; padding-left: 18px; margin-bottom: 14px;">
             <li>11 AI Website Error Fix Credits</li>
             <li>One-time payment (No auto-renewal)</li>
@@ -184,29 +196,4 @@
 
     function switchMode(newMode) {
       mode = newMode;
-      const btn = document.getElementById('authSubmitBtn');
-      const sTab = document.getElementById('tabSignup');
-      const lTab = document.getElementById('tabLogin');
-      if (mode === 'signup') {
-        sTab.className = 'btn btn-primary';
-        lTab.className = 'btn btn-outline';
-        btn.innerText = 'Create Free Account (5 Free Trials)';
-      } else {
-        lTab.className = 'btn btn-primary';
-        sTab.className = 'btn btn-outline';
-        btn.innerText = 'Login to Dashboard';
-      }
-    }
-
-    async function submitAuth() {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const agreed = document.getElementById('policyCheck').checked;
-      const msgEl = document.getElementById('authMsg');
-
-      if (!agreed) {
-        msgEl.style.color = '#ef4444';
-        msgEl.innerText = 'Please tick the Privacy Policy checkbox first.';
-        return;
-      }
-    
+      
