@@ -194,6 +194,63 @@
       window.location.reload();
     }
 
-    function switchMode(newMode) {
+        function switchMode(newMode) {
       mode = newMode;
-      
+      const btn = document.getElementById('authSubmitBtn');
+      const sTab = document.getElementById('tabSignup');
+      const lTab = document.getElementById('tabLogin');
+      if (mode === 'signup') {
+        sTab.className = 'btn btn-primary';
+        lTab.className = 'btn btn-outline';
+        btn.innerText = 'Create Free Account (5 Free Trials)';
+      } else {
+        lTab.className = 'btn btn-primary';
+        sTab.className = 'btn btn-outline';
+        btn.innerText = 'Login to Dashboard';
+      }
+    }
+
+    async function submitAuth() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const agreed = document.getElementById('policyCheck').checked;
+      const msgEl = document.getElementById('authMsg');
+
+      if (!agreed) {
+        msgEl.style.color = '#ef4444';
+        msgEl.innerText = 'Please tick the Privacy Policy checkbox first.';
+        return;
+      }
+      if (!email || !password) {
+        msgEl.style.color = '#ef4444';
+        msgEl.innerText = 'Email and password are required.';
+        return;
+      }
+
+      msgEl.style.color = '#38bdf8';
+      msgEl.innerText = 'Please wait...';
+
+      try {
+        const endpoint = mode === 'signup' ? '/api/signup' : '/api/login';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          msgEl.style.color = '#ef4444';
+          msgEl.innerText = data.error || 'Authentication failed.';
+          return;
+        }
+        localStorage.setItem('toliyo_user', email);
+        window.location.href = '/dashboard.html';
+      } catch (e) {
+        msgEl.style.color = '#ef4444';
+        msgEl.innerText = 'Server error. Try again.';
+      }
+    }
+  </script>
+</body>
+</html>
+
