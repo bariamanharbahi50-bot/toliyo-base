@@ -255,10 +255,10 @@ router.post('/webhook/dodo', async (req, res) => {
       }
 
       let creditsToAdd = 0;
-      if (productId === 'pdt_0NttkbnDVvgZpwGsvSlTG' || productId === 'pdt_0NtPA2giWzZVKOnzC0bjc') {
-        creditsToAdd = 11;
-      } else if (productId === 'pdt_0NttYq5FU1CHyTaBhf53Y' || productId === 'pdt_0NtXw1JMv6RWaC0wfKOoH') {
-        creditsToAdd = 5;
+      if (productId === 'pdt_0NuZIQwD8DcJGD1Gzreds' || productId === 'pdt_0NuZIQkRMLXEHJ19QdXdn') {
+  creditsToAdd = 11;
+} else if (productId === 'pdt_0NuZIQepomD1OvSmtNwHE' || productId === 'pdt_0NuZIQqsDmbUVY8ohtyVV') {
+  creditsToAdd = 5;
       }
 
       if (email && creditsToAdd > 0) {
