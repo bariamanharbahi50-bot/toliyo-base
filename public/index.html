@@ -5,6 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TOLIYO GUARD - Self-Healing Cloud Agent</title>
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .step-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .step-card h3 {
+      color: #38bdf8;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+    .step-card ul, .step-card ol {
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .code-snippet {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      color: #22c55e;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+  </style>
 </head>
 <body>
   <nav class="navbar" style="position:static;">
@@ -20,7 +51,7 @@
     </div>
   </nav>
 
-  <section class="container" style="padding-top: 2.5rem; max-width: 760px;">
+  <section class="container" style="padding-top: 2.5rem; max-width: 780px;">
     <div style="text-align: center; margin-bottom: 1.5rem;">
       <h1>🛡️ TOLIYO GUARD</h1>
       <p style="color: var(--text-muted);">Self-Healing Cloud Agent: Instant AI Hot-Patching for HTML, WordPress, Shopify, React, Firebase & APIs</p>
@@ -55,26 +86,54 @@
       </div>
     </div>
 
-    <!-- Product Overview & Pricing for Public Visitors -->
+    <!-- Step-by-Step Guide (Same as docs.html) -->
     <div style="margin-top: 3rem;">
-      <h2 style="text-align: center; margin-bottom: 1rem;">How TOLIYO GUARD Works</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 2.5rem;">
-        <div class="card" style="padding: 18px;">
-          <h3 style="color: #38bdf8; font-size: 1rem; margin-bottom: 8px;">1. Add 1-Line Script</h3>
-          <p style="font-size: 14px; color: #cbd5e1;">Install our lightweight <code>guard.js</code> tracking script on any HTML, WordPress, Shopify, or React site.</p>
-        </div>
-        <div class="card" style="padding: 18px;">
-          <h3 style="color: #38bdf8; font-size: 1rem; margin-bottom: 8px;">2. Real-Time Capture</h3>
-          <p style="font-size: 14px; color: #cbd5e1;">Automatically detects browser JavaScript runtime errors and API crashes the moment they happen.</p>
-        </div>
-        <div class="card" style="padding: 18px;">
-          <h3 style="color: #38bdf8; font-size: 1rem; margin-bottom: 8px;">3. AI Self-Heal Patch</h3>
-          <p style="font-size: 14px; color: #cbd5e1;">Generates instant AI code fix suggestions in your dashboard so you can resolve bugs in seconds.</p>
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h2>🛡️ How to Use TOLIYO GUARD</h2>
+        <p style="color: #94a3b8; font-size: 14px;">Follow these 4 simple steps to protect your website and fix errors automatically using AI.</p>
+      </div>
+
+      <div class="step-card">
+        <h3>Step 1: Create Your Free Account</h3>
+        <ol>
+          <li>Use the <a href="#authSection" style="color:#38bdf8;">Account Access</a> box above on <strong>toliyoguard.com</strong>.</li>
+          <li>Enter your email address and password, tick the Privacy Policy &amp; Terms box, and click <strong>"Create Free Account (5 Free Trials)"</strong>.</li>
+          <li>Every account automatically receives <strong>5 free crash captures every 24 hours</strong> at zero cost.</li>
+        </ol>
+      </div>
+
+      <div class="step-card">
+        <h3>Step 2: Add the 1-Line Tracking Script (guard.js)</h3>
+        <ol>
+          <li>Log in and open your <a href="/dashboard.html" style="color:#38bdf8;">Dashboard</a>.</li>
+          <li>Copy your unique 1-line <code>guard.js</code> tracking script from the setup section.</li>
+          <li>Paste it inside the <code>&lt;head&gt;</code> or <code>&lt;body&gt;</code> section of your website (works with <strong>HTML, WordPress, Shopify, React, Firebase</strong>, and custom APIs).</li>
+        </ol>
+        <div class="code-snippet">
+          &lt;script src="https://toliyoguard.com" data-key="YOUR_UNIQUE_KEY"&gt;&lt;/script&gt;
         </div>
       </div>
 
-      <h2 style="text-align: center; margin-bottom: 0.5rem;">Simple Prepaid Pricing</h2>
-      <p style="text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 1.5rem;">Start with 5 free crash captures every 24 hours. No subscriptions, credits never expire.</p>
+      <div class="step-card">
+        <h3>Step 3: Automatic 24/7 Error Detection</h3>
+        <ul>
+          <li>Once added, <strong>TOLIYO GUARD</strong> silently monitors your website in real time without slowing down page speed.</li>
+          <li>Whenever a visitor faces a JavaScript runtime crash, broken function, or failed API call, the system instantly logs the exact error details.</li>
+        </ul>
+      </div>
+
+      <div class="step-card">
+        <h3>Step 4: Fix Bugs Instantly with AI Self-Heal</h3>
+        <ol>
+          <li>Open your <a href="/dashboard.html" style="color:#38bdf8;">Dashboard</a> or <a href="/history.html" style="color:#38bdf8;">Patch History</a> tab to see captured errors.</li>
+          <li>Click <strong>"Generate AI Fix"</strong> next to any error log.</li>
+          <li>Copy the AI-generated code patch, paste it into your website file, and your bug is fixed in seconds!</li>
+        </ol>
+      </div>
+
+      <!-- Pricing Section -->
+      <h2 style="text-align: center; margin-top: 2.5rem; margin-bottom: 0.5rem;">Simple Prepaid Pricing</h2>
+      <p style="text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 1.5rem;">Start with 5 free crash captures every 24 hours. No auto-renewal, credits never expire.</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
         <div class="card" style="padding: 20px; border-color: #334155;">
           <h3 style="margin-bottom: 6px;">Starter Pack</h3>
@@ -150,35 +209,4 @@
         msgEl.innerText = 'Please tick the Privacy Policy checkbox first.';
         return;
       }
-      if (!email || !password) {
-        msgEl.style.color = '#ef4444';
-        msgEl.innerText = 'Email and password are required.';
-        return;
-      }
-
-      msgEl.style.color = '#38bdf8';
-      msgEl.innerText = 'Please wait...';
-
-      try {
-        const endpoint = mode === 'signup' ? '/api/signup' : '/api/login';
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) {
-          msgEl.style.color = '#ef4444';
-          msgEl.innerText = data.error || 'Authentication failed.';
-          return;
-        }
-        localStorage.setItem('toliyo_user', email);
-        window.location.href = '/dashboard.html';
-      } catch (e) {
-        msgEl.style.color = '#ef4444';
-        msgEl.innerText = 'Server error. Try again.';
-      }
-    }
-  </script>
-</body>
-</html>
+    
