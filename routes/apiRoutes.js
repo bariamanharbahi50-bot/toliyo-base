@@ -40,7 +40,7 @@ router.post('/signup', async (req, res) => {
     const ex = await pool.query('SELECT id FROM users WHERE LOWER(email) = LOWER($1)', [clean]);
     if (ex.rows.length > 0) return res.status(400).json({ error: 'Account already exists. Please login.' });
     const u = await pool.query(
-      'INSERT INTO users (email, password, credits, free_trials, last_trial_reset) VALUES ($1, $2, 0, 5, NOW()) RETURNING id, email, credits, free_trials',
+      'INSERT INTO users (email, password, credits, free_trials, last_trial_reset) VALUES ($1, $2, 0, 1, NOW()) RETURNING id, email, credits, free_trials',
       [clean, password]
     );
     res.json({ success: true, user: u.rows[0] });
@@ -80,7 +80,7 @@ router.get('/dashboard-data', async (req, res) => {
     const c = keys.length > 0
       ? (await pool.query('SELECT * FROM crashes WHERE guard_key = ANY($1) ORDER BY created_at DESC LIMIT 30', [keys])).rows
       : [];
-    res.json({ user: u.rows[0] || { credits: 0, free_trials: 5 }, sites: s.rows, crashes: c });
+    res.json({ user: u.rows[0] || { credits: 0, free_trials: 1 }, sites: s.rows, crashes: c });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
