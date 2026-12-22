@@ -21,7 +21,7 @@ async function ensureSchema() {
 
 async function checkTrials(email) {
   await pool.query(
-    "UPDATE users SET free_trials = 5, last_trial_reset = NOW() WHERE LOWER(email) = LOWER($1) AND (last_trial_reset IS NULL OR last_trial_reset < NOW() - INTERVAL '24 hours')",
+    "UPDATE users SET free_trials = 1, last_trial_reset = NOW() WHERE LOWER(email) = LOWER($1) AND (last_trial_reset IS NULL OR last_trial_reset < NOW() - INTERVAL '24 hours')",
     [email]
   );
 }
