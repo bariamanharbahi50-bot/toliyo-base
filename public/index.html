@@ -256,6 +256,40 @@
         msgEl.innerText = 'Server error. Try again.';
       }
     }
+    async function resetMyPassword() {
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email) {
+    alert('कृपया पहले ऊपर वाले बॉक्स में अपना Email डालें, फिर Forgot Password पर क्लिक करें।');
+    return;
+  }
+  const newPassword = prompt(email + ' के लिए अपना नया पासवर्ड (New Password) डालें:');
+  if (!newPassword || newPassword.trim().length < 4) {
+    if (newPassword !== null) alert('पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।');
+    return;
+  }
+  const msgEl = document.getElementById('authMsg');
+  msgEl.style.color = '#94a3b8';
+  msgEl.innerText = 'Updating password...';
+  try {
+    const res = await fetch('/api/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, newPassword: newPassword.trim() })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      msgEl.style.color = '#ef4444';
+      msgEl.innerText = data.error || 'Error updating password';
+      return;
+    }
+    msgEl.style.color = '#22c55e';
+    msgEl.innerText = 'Password changed! अब नए पासवर्ड से Login करें।';
+  } catch (e) {
+    msgEl.style.color = '#ef4444';
+    msgEl.innerText = 'Server error, try again.';
+  }
+    }
+    
   </script>
 </body>
 </html>
