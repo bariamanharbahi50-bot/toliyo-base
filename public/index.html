@@ -74,7 +74,11 @@
         </div>
 
         <input type="email" id="authEmail" placeholder="Enter your email address" required>
-        <input type="password" id="authPassword" placeholder="Enter your password" required>
+        <div style="position: relative; width: 100%;">
+  <input type="password" id="authPassword" placeholder="Enter your password" required style="width: 100%; padding-right: 40px;">
+  <span onclick="var x=document.getElementById('authPassword'); x.type=(x.type==='password'?'text':'password');" style="position: absolute; right: 12px; top: 42%; transform: translateY(-50%); cursor: pointer; font-size: 18px;">👁️</span>
+        </div>
+        
 
         <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #94a3b8; margin: 10px 0 16px;">
           <input type="checkbox" id="policyCheck" checked style="width: auto; margin-top: 3px;">
