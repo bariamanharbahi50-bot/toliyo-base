@@ -275,6 +275,25 @@ router.post('/webhook/dodo', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+router.post('/reset-password', async (req, res) => {
+  const { email, newPassword } = req.body;
+  if (!email || !newPassword) {
+    return res.status(400).json({ error: 'Email and new password required' });
+  }
+  try {
+    const clean = email.trim();
+    const result = await pool.query(
+      'UPDATE users SET password = $1 WHERE LOWER(email) = LOWER($2) RETURNING id, email',
+      [newPassword, clean]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Account not found with this email' });
+    }
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 module.exports = router;
 
